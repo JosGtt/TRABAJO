@@ -1,0 +1,78 @@
+<mat-card id="sectionUsuario">
+    <!--  Verde 218C81 Rojo BE1E2D    background: Verde #218C81;  Rojo #BE1E2D;  color="primary" -->
+    <mat-toolbar  style="font-size: 1.2em; background: #bd424f; color: honeydew; height: 2em;" > Datos Usuario Kardex </mat-toolbar>
+    <form (ngSubmit)="anadirArchivoKardex()" [formGroup]='formKardex'>    
+        <!-- background:#f5f5f5; -->
+        <mat-form-field id="strItem" appearance="fill">
+            <mat-label>Item</mat-label>
+            <input matInput type="text" autocomplete="off" formControlName='item' (keypress)="validaSoloNumeros($event)" [maxlength]="50" required/>
+            <mat-error *ngIf="formKardex.get('item').invalid">{{getErrorMensaje('item')}}</mat-error>
+            <mat-hint align="end">{{formKardex.value.item?.length || 0}}</mat-hint>
+        </mat-form-field>    
+
+        <mat-form-field id="strPaterno" appearance="fill">
+            <mat-label>Apellido paterno</mat-label>
+            <input matInput type="text" autocomplete="off" formControlName='paterno' [maxlength]="50" required/>
+            <mat-error *ngIf="formKardex.get('paterno').invalid">{{getErrorMensaje('paterno')}}</mat-error>
+            <mat-hint align="end">{{formKardex.value.paterno?.length || 0}}</mat-hint>
+        </mat-form-field>    
+
+        <mat-form-field id="strMaterno" appearance="fill">
+            <mat-label>Apellido Materno</mat-label>
+            <input matInput type="text" autocomplete="off" formControlName='materno' [maxlength]="50" required/>
+            <mat-error *ngIf="formKardex.get('materno').invalid">{{getErrorMensaje('materno')}}</mat-error>
+            <mat-hint align="end">{{formKardex.value.materno?.length || 0}}</mat-hint>
+        </mat-form-field>    
+
+        <mat-form-field id="strNombre" appearance="fill">
+            <mat-label>Nombres</mat-label>
+            <input matInput type="text" autocomplete="off" formControlName='nombres' [maxlength]="50" required/>
+            <mat-error *ngIf="formKardex.get('nombres').invalid">{{getErrorMensaje('nombres')}}</mat-error>
+            <mat-hint align="end">{{formKardex.value.nombres?.length || 0}}</mat-hint>
+        </mat-form-field>
+        
+        <mat-form-field id="strCI" appearance="fill">
+            <mat-label>CI</mat-label>
+            <input matInput type="text" autocomplete="off" formControlName='ci' (keypress)="validaSoloNumeros($event)" [maxlength]="50" required/>
+            <mat-error *ngIf="formKardex.get('ci').invalid">{{getErrorMensaje('ci')}}</mat-error>
+            <mat-hint align="end">{{formKardex.value.ci?.length || 0}}</mat-hint>
+        </mat-form-field>
+        
+        <mat-form-field id="strFecha" appearance="fill">
+            <mat-label>Fecha de Ingreso</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName= 'FechaIngreso'>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field id="strCargo" appearance="fill">
+            <mat-label>Cargo</mat-label>
+            <input matInput type="text" autocomplete="off" formControlName='cargo' [maxlength]="50" required/>
+            <mat-error *ngIf="formKardex.get('cargo').invalid">{{getErrorMensaje('cargo')}}</mat-error>
+            <mat-hint align="end">{{formKardex.value.cargo?.length || 0}}</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field id="strCAS" appearance="fill">
+            <mat-label>Certificado de calificacion Unica</mat-label>
+            <mat-select placeholder="Gestion" formControlName='cas'>
+                <mat-option>Seleccion CAS</mat-option>
+                <mat-option *ngFor="let row of arrGestionesS" [(value)]="row.gestion">
+                    {{row.gestion}} años                      
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        
+            <!--background: #218C81;  background: #bd424f-->
+            <section style="width: 100%; text-align: center;">
+                <div class="card-container">
+                    <a class="card" target="_blank" rel="noopener">
+                        <button mat-raised-button type='submit'  style="background: #bd424f; width: 100%; color: honeydew;" >
+                        <mat-icon>create_new_folder</mat-icon>Crear Archivo
+                        </button>
+                    </a>
+                </div>
+            </section>
+        
+    </form>        
+</mat-card>
