@@ -29,7 +29,10 @@
     width: 55%;
 }
 #strCI{
-    width: 45%
+    width: 30%
+}
+#strEXP{
+    width: 15%
 }
 #strArea, #strDetalles{
     width: 100%;
@@ -53,6 +56,7 @@
 }
 #strCargo{
     width: 40%;
+    vertical-align: -0.5px;
 }
 #strCAS{
     width: 30%;

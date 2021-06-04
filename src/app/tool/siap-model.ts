@@ -81,6 +81,10 @@ export interface ItemCombobox {
     data: any;
     label: string;
 }
+export interface ItemComboboxCargo {
+    id: any;
+    nom_cargo: string;
+}
 /**
  * Interface para el objeto objCriterioFechas utilizado en los programas que contengan el componente dateFieldRango
  */

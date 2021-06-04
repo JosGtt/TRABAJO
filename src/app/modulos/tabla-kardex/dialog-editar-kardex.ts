@@ -6,14 +6,20 @@ import { MatDialog } from  '@angular/material/dialog';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ConeccionServicioService } from 'src/app/servicio/coneccion-servicio.service';
+import { Cargo } from 'src/app/interfaces/cargo';
 /*import { TablaUnidad } from '../../interfaces/tabla-unidad'*/
 import { ToastrService } from 'ngx-toastr';
 import { Tools } from '../../tool/tools';
+import * as moment from 'moment';
 
 
 export interface Gestion {
     id: number,
     gestion: number
+  }
+  export interface CAS {
+    id: number,
+    gestionNumeral: string,
   }
   
 
@@ -31,7 +37,11 @@ export class DialogEditarKardex implements OnInit {
   // public validator = new SiapValidator();
 
   public arrGestionesS = new Array<Gestion>();
+  public arrCAS = new Array<CAS>();
   public formDatosKardex: FormGroup;
+  // Array para cargo
+  public arrCargo = new Array<Cargo>();
+  public selectCargo = new Array<Cargo>();
 
   @ViewChildren(MatInput) arrTxt: QueryList<MatInput>;
 // @ViewChild(SiapGridSelection) dgImpuestos: SiapGridSelection;
@@ -53,36 +63,107 @@ export class DialogEditarKardex implements OnInit {
                 cas: new FormControl('', [Validators.required]),
                 cargo: new FormControl('', [Validators.required]),
                 item: new FormControl('', [Validators.required]),
+
                 
     });
+    
+    this.servicio.consultaTablaCargo().subscribe((response:Cargo[])=>{
+      if(response){
+        this.arrCargo = response;
+        // Select cargo es para el respaldo
+        this.selectCargo = response;
+        /*console.log("Datos console sdasdas");
+        console.log(this.arrCargo[this.data.idCargo].nombre);
+        console.log("Array Cargo");
+        console.log(this.arrCargo);
+        console.log("Dato del id Cargo");
+        console.log(this.data.idCargo);
+        console.log("Ver nombre asdfsd");
+        console.log(this.arrCargo[this.data.idCargo].nombre);*/
+
+        console.log("Esto es un Dato del Array dato Cargo " +  this.selectCargo[12].nombre)
+        let datoString = String(this.data.idCargo);
+        this.formDatosKardex.get('cargo').setValue(datoString);
+      }
+    }, error => console.error(error));
+
+  
   }
 
   ngOnInit(): void {
-
-    
-    for (let i = 1; i <= 50; i++){
+    /*for (let i = 1; i <= 50; i++){
        this.arrGestionesS.push({id:i, gestion:i});
+    }*/
+    for (let i = 0; i < 50; i++){
+      //datoGestion = datoGestion + 1;
+      if (i == 0){
+        this.arrCAS.push({id:i,  gestionNumeral: ' Sin cas'});
+      } else {
+        this.arrCAS.push({id:i,  gestionNumeral: i+' año'});
+      }
+     
     }
+
+    /*console.log("Datos del array Cargo");
+    console.log(this.arrCargo);*/
+
+
+    //this.consultaTablaCargo();
     /* this.formDatosKardex.get('nroCarpeta').setValue(this.data.idCarpeta); */
 
-    console.log("Datos Fecha");
+    /*console.log("Datos Fecha");
     console.log(this.data.fecha_ingreso);
     console.log(this.data.cas);
 
+    console.log("Antes de convertir en la fecha de ingreso " + this.data.fecha_ingreso);
+    var fechaIngreso = Tools.stringToDate(this.data.fecha_ingreso);
+    fechaIngreso = Tools.dateToString(fechaIngreso,1);*/
+    //fechaIngreso = String(fechaIngreso);
+    //
+     //fechaIngreso = Tools.dateToString(fechaIngreso, 2);
+    //console.log("Esta es la fecha de ingreso " + fechaIngreso);
+
+    /*var dateString = this.data.fecha_ingreso; // Oct 23
+
+    var dateMomentObject = moment(dateString, "DD/MM/YYYY", true); // 1st argument - string, 2nd argument - format
+    var dateObject = dateMomentObject.toDate(); // convert moment.js object to Da*/
+
+    /*var data = moment(this.data.fecha_ingreso).format('YYYY-MM-DD');
+    console.log("Data sadas " + data);
+    data = Tools.convertirFecha(data, 2);
+    console.log("Fecha convertida " + data);*/
+    //this.formulario.get('DATA').setValue(data);
+
+    console.log("Datos de CAS e ID ");
+    console.log(this.data.cas);
+    console.log(this.data.id);
+    console.log("Este es el Id Cargo")
+    console.log(this.data.idCargo);  
+    console.log("Mostrar cargo con indice");
+    console.log(this.arrCargo);
+    //this.Actualizar();
     this.formDatosKardex.get('id').setValue(this.data.id);
     this.formDatosKardex.get('ap_paterno').setValue(this.data.ap_paterno);
     this.formDatosKardex.get('ap_materno').setValue(this.data.ap_materno);
     this.formDatosKardex.get('nombres').setValue(this.data.nombres);
     this.formDatosKardex.get('ci').setValue(this.data.ci);
-    this.formDatosKardex.get('fecha_ingreso').setValue(Tools.stringToDate(this.data.fecha_ingreso));
-    this.formDatosKardex.get('cas').setValue(this.arrGestionesS[this.data.cas-1].id);
-    this.formDatosKardex.get('cargo').setValue(this.data.cargo);
+    this.formDatosKardex.get('fecha_ingreso').setValue(this.data.fecha_ingreso);
+    this.formDatosKardex.get('cas').setValue(this.arrCAS[this.data.cas].id);
+   // this.formDatosKardex.get('cargo').setValue(this.data.cargo);
     this.formDatosKardex.get('item').setValue(this.data.item);
+    //this.formDatosKardex.get('cargoPrueba').setValue(12);
+   // this.formDatosKardex.get('cargoPrueba').setValue(this.arrCargo[this.data.idCargo].nombre);
+  }
+
+  public Actualizar(){
+    console.log("Mostrar cargo con indice sasdfas asdfasdfasd");
+    console.log(this.arrCargo);
+
   }
 
  
  public grabar(): void {
-    // console.log(this.formDatosKardex.value);
+     console.log(this.formDatosKardex.value);
     if (this.formDatosKardex.invalid) {
         this.toastr.warning('No selecciono ningun dato', 'Error');
       return;
@@ -90,11 +171,9 @@ export class DialogEditarKardex implements OnInit {
 
     this.servicio.editarKardex(this.formDatosKardex.value).subscribe((userFromApi: any)=>
     {
-        // console.log("Entra en la respuesta del Update");
-        // console.log(userFromApi);
       this.onCancelarClick(userFromApi = 1 ? 1 : 2, userFromApi);
 
-    }, error =>console.error(error));
+    }, error =>console.error(error)); 
   }
 
   public validaSoloNumeros(event): boolean {
@@ -106,6 +185,34 @@ export class DialogEditarKardex implements OnInit {
       self.onCancelarClick(self.data.id ? 2 : 1, re.id);
     }
   }*/
+
+
+  public consultaTablaCargo() {
+    this.servicio.consultaTablaCargo().subscribe((response:Cargo[])=>{
+      if(response){
+        this.arrCargo = response;
+        // Select cargo es para el respaldo
+        this.selectCargo = response;
+        console.log("Array Cargo");
+        console.log(this.arrCargo);
+      }
+    }, error => console.error(error));
+  }
+  /* Funciones para filtro de busqueda cargo*/
+  search(query: string){
+    let result = this.select(query);
+    this.selectCargo = result; 
+  }
+
+  select(query: string): Cargo[]{
+    let result: Cargo[] = [];
+    for(let row of this.arrCargo){
+      if(row.nombre.toLowerCase().indexOf(query) > -1){
+        result.push(row);
+      }
+    }
+    return result;
+  } 
 
   /**
    * Acción al cerrar el diálogo

@@ -9,12 +9,17 @@ import { ConeccionServicioService } from 'src/app/servicio/coneccion-servicio.se
 /*import { TablaUnidad } from '../../interfaces/tabla-unidad'*/
 import { ToastrService } from 'ngx-toastr';
 import { Tools } from '../../tool/tools';
-
+import { MsgSiapComponent } from 'src/app/lib/msg-siap/msg-siap.component';
 
 export interface Gestion {
     id: number,
     gestion: number
-  }
+}
+
+export interface dialogData{
+  corresponde: number;
+  a_cuenta_queda: number;
+}
   
 
 @Component({
@@ -31,44 +36,76 @@ export class DialogACuentaVacacion implements OnInit {
   // public validator = new SiapValidator();
 
   public arrGestionesS = new Array<Gestion>();
+
+  public arrGestion = new Array<Number>();
   public formDatosVacacion: FormGroup;
+  public ngCorresponde;
 
   @ViewChildren(MatInput) arrTxt: QueryList<MatInput>;
 // @ViewChild(SiapGridSelection) dgImpuestos: SiapGridSelection;
-  constructor(public dialogRef: MatDialogRef<DialogACuentaVacacion>,
+  constructor(public dialogRef: MatDialogRef<DialogACuentaVacacion >,
               @Inject(MAT_DIALOG_DATA) public data: any,
              // private service: SiapHttpService,
               public snbMensaje: MatSnackBar,
               private fb: FormBuilder,
               private servicio: ConeccionServicioService,
-              private toastr: ToastrService)
+              private toastr: ToastrService,
+              public dialog: MatDialog)
             {
                 this.formDatosVacacion = this.fb.group({
-                id : new FormControl('', [Validators.required]),
+                //id : new FormControl('', [Validators.required]),
                 fecha_solicitud: new FormControl('', [Validators.required]),
                 total_dias: new FormControl('', [Validators.required]),
                 gestion: new FormControl('', [Validators.required]),
                 fecha_del: new FormControl('', [Validators.required]),
                 fecha_hasta: new FormControl('', [Validators.required]),
                 fecha_incorporacion: new FormControl('', [Validators.required]),
-                item: new FormControl('')
+                ci: new FormControl(this.data.ci, [Validators.required])
+                //item: new FormControl('')
     });
   }
+  /** 
+   * 
+   * 
+      item: 
+      id: 
+      corresponde: 
+      ci: 
+      queda_f: 
+      queda_i: 
+      a_cuenta_i: 
+      a_cuenta_f: 
+
+      // Recordatorio 
+      // Total dias no puede ser mayor a a_cuenta inicial o a_cuenta final
+   * 
+  */
 
   ngOnInit(): void {    
-    this.formDatosVacacion.get('item').setValue(this.data.item);
-    this.formDatosVacacion.get('id').setValue(this.data.id);
+    /*this.formDatosVacacion.get('item').setValue(this.data.item);
+    this.formDatosVacacion.get('id').setValue(this.data.id);*/
+    this.arrGestion.push(this.data.gestion_i);
+    this.arrGestion.push(this.data.gestion_f);
 
-    console.log("Datos recibidos para cargar la vacacion");
+    this.arrGestionesS.push({id:1, gestion:this.data.gestion_i});
+    this.arrGestionesS.push({id:2, gestion:this.data.gestion_f});
     
-    console.log("Datos recibidos");
-    console.log(this.data.queda);
-    console.log(this.data.a_cuenta);
-    console.log(this.data.corresponde);
+    console.log("Dato de la ci " + this.data.ci);
+    console.log("Array gestiones");
+    console.log(this.arrGestion);
     
+    this.dialog.open(DialogACuentaVacacionValidacion);
+    
+
     //this.formDatosVacacion.get('fecha_solicitud').setValue(Tools.stringToDate((this.formDatosVacacion.get('fecha_solicitud'), 1)));
 
-    console.log(this.formDatosVacacion.value);
+    /*new MsgSiapComponent(this.dialog).msgDialog({message: '¿Seleccione una gestion en el cuadro de dialogo?'}, 'si', action => {
+      if (action) {
+        // this.anular(this.dgDeudaPersona.getSelectedItem()[0].id);
+        console.log("Escogio si");
+      }
+    });*/
+    // console.log(this.formDatosVacacion.value);
 
    /*  for (let i = 1; i <= 50; i++){  
        this.arrGestionesS.push({id:i, gestion:i});
@@ -90,7 +127,6 @@ export class DialogACuentaVacacion implements OnInit {
     this.formDatosVacacion.get('item').setValue(this.data.item);*/
   }
 
- 
  public grabar(): void {
     // console.log(this.formDatosVacacion.value);
     if (this.formDatosVacacion.invalid) {
@@ -98,12 +134,13 @@ export class DialogACuentaVacacion implements OnInit {
       this.toastr.warning('Algunos datos no fueron seleccionados', 'Error');
       return;
     }
+    console.log(this.formDatosVacacion.value);
 
 
-    if (this.data.queda < this.formDatosVacacion.get('total_dias').value){
+    /*if (this.data.queda < this.formDatosVacacion.get('total_dias').value){
       this.toastr.warning('Sobrepaso el limite de vacaciones', 'Error');
       return;
-    }
+    }*/
 
     this.formDatosVacacion.get('fecha_solicitud').setValue(Tools.dateToString(this.formDatosVacacion.get('fecha_solicitud').value,2));
     this.formDatosVacacion.get('fecha_del').setValue(Tools.dateToString(this.formDatosVacacion.get('fecha_del').value,2));
@@ -115,13 +152,43 @@ export class DialogACuentaVacacion implements OnInit {
       this.onCancelarClick(userFromApi = 1 ? 1 : 2, userFromApi);
     }, error =>console.error(error));
 
-     
   }
 
   public validaSoloNumeros(event): boolean {
     return /[\-0-9]/.test(event.key);
   }
   
+  public validarTotalDias(){
+    const total_dias = Number(this.formDatosVacacion.get("total_dias").value);
+    // this.ngCorresponde = Number(this.data.a_cuenta_i);  // Queda es el que va rebajando 
+    this.ngCorresponde = Number(this.data.queda_i);  // Queda es el que va rebajando 
+    console.log("Datos total dias " + total_dias +  " corresponde " + this.ngCorresponde); 
+    if (total_dias <= this.ngCorresponde){
+      console.log("Entra para validar dias");
+    }else {
+      //this.dialog.open(DialogACuentaVacacionValidacionTotalDias);
+      
+      this.opendialogValidacionCuenta(total_dias);
+      /* Dialogo con Si y con No */
+      /*new MsgSiapComponent(this.dialog).msgDialog({message: '¿Total dias no puede ser mayor a ? '+ this.ngCorresponde}, 'si', action => {
+        if (action) {
+          this.formDatosVacacion.get("total_dias").setValue(0);
+        }
+      });*/
+    }
+  }
+
+  opendialogValidacionCuenta(total_dias: number): void {
+
+    const dialogRef = this.dialog.open(DialogACuentaVacacionValidacionTotalDias, 
+      {data: {corresponde:this.ngCorresponde, a_cuenta_queda: total_dias}}
+    );
+
+    dialogRef.afterClosed().subscribe(result =>{
+      this.formDatosVacacion.get("total_dias").setValue(0);
+    });
+    
+  }
   /*public grabarFn(self: this, re) {
     if (re) {
       self.onCancelarClick(self.data.id ? 2 : 1, re.id);
@@ -143,5 +210,43 @@ export class DialogACuentaVacacion implements OnInit {
       message = 'Éste es un campo obligatorio';
     }
     return message;
+  }
+
+  public openDialog(){
+    this.dialog.open(DialogACuentaVacacionValidacion);
+  }
+  
+}
+
+@Component({
+  selector: 'dialog-a-cuenta-vacacion-validacion',
+  templateUrl: 'dialog-a-cuenta-vacacion-validacion.html',
+})
+export class DialogACuentaVacacionValidacion {
+  
+  constructor(
+    public dialogRef: MatDialogRef<DialogACuentaVacacionValidacion>) {}
+
+  onNoClick(): void {
+    this.dialogRef.close();
+  }
+}
+
+@Component({
+  selector: 'dialog-a-cuenta-vacacion-validacion-total-dias',
+  templateUrl: 'dialog-a-cuenta-vacacion-validacion-total-dias.html',
+})
+export class DialogACuentaVacacionValidacionTotalDias {
+  
+  public ngCorresponde = 17;
+  constructor(
+    public dialogRef: MatDialogRef<DialogACuentaVacacionValidacionTotalDias>,
+    @Inject(MAT_DIALOG_DATA) public data:dialogData) {
+
+      console.log("Estos son los datos del data  " + this.data.corresponde);
+    }
+
+  onNoClick(): void {
+    this.dialogRef.close(false);
   }
 }

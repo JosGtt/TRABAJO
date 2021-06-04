@@ -21,7 +21,7 @@
     <mat-selection-list class='mat-elevation-z1' [ngClass]="selectionInstant ? ['siap-list-selection-check-hide'] : []" [(ngModel)]='itemsSelect' (selectionChange)='onSelectionChangeList($event)'>
                                                                                                          <!-- TODO Sergio Se añadio Filtro con PIPE -->
                                           <!-- 61 distancia Grande-->                                                               <!-- | filterTabla:filterPost -->                                                                     
-        <mat-list-option style="height: 2.5em; font-size: 13px;" role="option" *ngFor="let row of model"  [value]="row" class='siap-grid-item transicion' [@SiapAnimationGridFadeIn]="true" [ngStyle]="{'opacity': (buscar(row)) ? '1' : '0.4', 'transform': (buscar(row)) ? 'scale(1, 1)' : 'scale(0.98, 0.98)'}">
+        <mat-list-option style="height: 4.2em; font-size: 13px;" role="option" *ngFor="let row of model"  [value]="row" class='siap-grid-item transicion' [@SiapAnimationGridFadeIn]="true" [ngStyle]="{'opacity': (buscar(row)) ? '1' : '0.4', 'transform': (buscar(row)) ? 'scale(1, 1)' : 'scale(0.98, 0.98)'}">
             <!-- Escritorio -->
             <section class='siap-grid siap-hide-mobile'>
                 <!--<table class='siap-grid' [ngStyle]="(buscar(row)) ? {borderBottom: 'solid #8daac5 4px'} : {}">--> <!--Esto es para underline en el row-->

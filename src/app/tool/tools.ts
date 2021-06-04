@@ -4,7 +4,7 @@
 //import { Injectable } from '@angular/core';
 // import { SiapConfigDefault } from './siap.config.default';
 import { MatSelect } from  '@angular/material/select';
-import { ItemCombobox, ObjectLinkSiapMessage } from './siap-model';
+import { ItemCombobox, ObjectLinkSiapMessage, ItemComboboxCargo } from './siap-model';
 import { timer } from 'rxjs';
 import { Injectable } from '@angular/core';
 
@@ -296,6 +296,23 @@ export class Tools {
      * @param campoData Campo que representa al data
      */
     public static cbxGetItemForDialog(model: Array<ItemCombobox>, data: any, campoData?: string): any {
+        campoData = campoData ? campoData : 'data';
+        for (let i = 0; i < model.length; i++) {
+            // tslint:disable-next-line:triple-equals
+            if (data == model[i][campoData]) {
+                return model[i];
+            }
+        }
+    }
+
+    /**
+     * @author Josue
+     * @date 2018-10-15
+     * @param model Array de items del combobox
+     * @param data
+     * @param campoData Campo que representa al data
+     */
+    public static cbxGetItemForDialogCargo(model: Array<ItemComboboxCargo>, data: any, campoData?: string): any {
         campoData = campoData ? campoData : 'data';
         for (let i = 0; i < model.length; i++) {
             // tslint:disable-next-line:triple-equals

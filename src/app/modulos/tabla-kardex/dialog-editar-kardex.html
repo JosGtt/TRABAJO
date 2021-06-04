@@ -50,30 +50,42 @@
             <mat-hint align="end">{{formDatosKardex.value.ci?.length || 0}}</mat-hint>
         </mat-form-field>
         
-        <mat-form-field id="strFecha" appearance="fill">
+        <mat-form-field id="strFecha" appearance="fill" appDateFormat>
             <mat-label>Fecha de Ingreso</mat-label>
             <input matInput [matDatepicker]="picker" formControlName= 'fecha_ingreso'>
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
+            <mat-datepicker touchUi="true" #picker></mat-datepicker>
         </mat-form-field>
 
-        <mat-form-field id="strCargo" appearance="fill">
+        <!--<mat-form-field id="strCargo" appearance="fill">
             <mat-label>Cargo</mat-label>
             <input matInput type="text" autocomplete="off" formControlName='cargo' [maxlength]="50" required/>
             <mat-error *ngIf="formDatosKardex.get('cargo').invalid">{{getErrorMensaje('cargo')}}</mat-error>
             <mat-hint align="end">{{formDatosKardex.value.cargo?.length || 0}}</mat-hint>
+        </mat-form-field> -->
+        <mat-form-field id="strCargo" appearance="fill">
+            <mat-select  placeholder="Cargo" formControlName='cargo'  (openedChange)="myInput.focus()">
+              <input style="height: 30px !important; padding: 10px !important;"  #myInput matInput placeholder="Buscar" focused="'true'" type="text" (keyup)="search($event.target.value)" autocomplete="off" >
+              <mat-divider></mat-divider>
+              <mat-option >Ninguno</mat-option>
+              <mat-option *ngFor="let row of selectCargo" [(value)]="row.id">
+                {{row.nombre}}
+              </mat-option>
+            </mat-select>
         </mat-form-field>
 
         <mat-form-field id="strCAS" appearance="fill">
             <mat-label>Certificado de calificacion Unica</mat-label>
             <mat-select placeholder="Gestion" formControlName='cas'>
                 <mat-option>Seleccion CAS</mat-option>
-                <mat-option [value]="row.id" *ngFor="let row of arrGestionesS" >
-                    {{row.gestion}} Año                      
+                <mat-option [value]="row.id" *ngFor="let row of arrCAS" >
+                    {{row.gestionNumeral}}                      
                 </mat-option>
             </mat-select>
         </mat-form-field>
     </section>
+
+    
 
     <section mat-dialog-title class='siap-dialog-title1'>
         <section>

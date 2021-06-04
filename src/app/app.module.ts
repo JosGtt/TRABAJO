@@ -14,7 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
 import { MatButtonModule } from '@angular/material/button';
-// Importaciones para formularios Reactivos
+// Importaciones para formularios Reactivos / y para que funcione el NgModel
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'; 
 // Instalar Toast->   // npm install ngx-toastr --save
 // Tambien ->         // npm install @angular/animations --save
@@ -53,6 +53,48 @@ import { DialogItemRetiro } from './modulos/tabla-kardex/dialog-item-retiro';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+// Para Formato Personalizado 
+/* para su instalacion el codigo es el siguiente 
+npm i @angular/material-moment-adapter para fecha Para utilizar en las gestiones */ 
+import { MatMomentDateModule } from '@angular/material-moment-adapter';
+
+import { CargoFilterComboBoxComponent } from './lib/cargo-filter-combo-box/cargo-filter-combo-box.component';
+import { FilterPipe } from './pipes/filter.pipe';
+// Importación para autocompletar los ComboBox se utiliza en la clase component crear_archivo_kardex.ts
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
+
+// Importacion para crear PDF
+import { PdfMakeWrapper } from 'pdfmake-wrapper';
+import pdfFonts  from "pdfmake/build/vfs_fonts";
+PdfMakeWrapper.setFonts(pdfFonts);
+/* Fin de importaciones para crear PDF */ 
+
+/*  TODO Sergio para poner el MataDatePicker modulo de Fecha en Español */
+import {MAT_DATE_LOCALE} from '@angular/material/core';
+/*  */
+
+import { MatDialogModule } from '@angular/material/dialog';
+//import { DialogACuentaVacacionValidacion } from './modulos/tabla-kardex/'
+
+// El Format Convierte Fechas de formato dd--mm--yy
+// Pagina Para revisar documentacion https://www.concretepage.com/angular-material/angular-material-datepicker-format
+import { MAT_DATE_FORMATS } from '@angular/material/core';
+import { from } from 'rxjs';
+import { TablaVacacionKardexComponent } from './modulos/tabla-vacacion-kardex/tabla-vacacion-kardex.component';
+
+// Para cambiar el formato de la fecha en d/m/a
+// Se utiliza la siguiente constante para cambiar dicho formato.
+export const FORMAT = {
+  parse: {
+      dateInput: 'DD-MM-YYYY',
+  },
+  display: {
+      dateInput: 'DD/MM/YYYY',
+      monthYearLabel: 'MMM YYYY',
+      dateA11yLabel: 'LL',
+      monthYearA11yLabel: 'MMMM YYYY',
+  },
+};
 
 @NgModule({
   declarations: [
@@ -70,7 +112,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     DialogOptions,
     DialogEditarKardex,
     DialogACuentaVacacion,
-    DialogItemRetiro
+    DialogItemRetiro,
+    CargoFilterComboBoxComponent,
+    FilterPipe,
+    TablaVacacionKardexComponent
   ],
   imports: [
     BrowserModule,
@@ -94,11 +139,18 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     HttpClientModule,
     MatTooltipModule,
     MatSnackBarModule,
+    MatMomentDateModule,
+    MatAutocompleteModule,
+    MatDialogModule,
     ToastrModule.forRoot({
       positionClass: 'toast-bottom-center'
     })
   ],
-  providers: [ConeccionServicioService, {provide: LocationStrategy, useClass: HashLocationStrategy}],
+  providers: [ConeccionServicioService, {provide: LocationStrategy, useClass: HashLocationStrategy},
+      { provide: MAT_DATE_FORMATS, useValue: FORMAT },
+      // Este formato sirve para poner  las fechas en español 
+      { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

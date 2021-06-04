@@ -17,6 +17,7 @@
         <mat-menu #aboveMenu="matMenu" yPosition="above">
             <button mat-menu-item (click)="crearUsuarioKardex()"><mat-icon>note_add</mat-icon>Crear</button>
             <button mat-menu-item (click)="verTablaKardex()"><mat-icon>grid_on</mat-icon>Tabla de Kardex</button>
+            <button mat-menu-item (click)="verTablaVacaciones()"><mat-icon>card_travel</mat-icon>Tabla de Vacaciones</button>
         </mat-menu>
 
             <!-- Dar Espacio para el costado para cerrar sesion-->
@@ -76,6 +77,10 @@
     <!-- TODO Sergio Morga Seccion de tablas de Kardex -->
     <section id="strTablaKardex" *ngIf="item == 3">
         <app-tabla-kardex></app-tabla-kardex>
+    </section>
+
+    <section id="strTablaKardexVacacion" *ngIf="item == 4">
+        <app-tabla-vacacion-kardex></app-tabla-vacacion-kardex>
     </section>
 
     <!-- PIE DEL SISTEMA DE ARCHIVOS background: #BE1E2D; --> 

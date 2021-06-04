@@ -2,6 +2,7 @@
     <app-siap-notification></app-siap-notification>
     <!-- <button (click)="botonPrueba()"> Boton Prueba </button> -->
     <section id="sectionFiltro">
+
         <mat-form-field id="filterPaterno" appearance="fill">
             <mat-label>Paterno</mat-label>
             <input matInput type="text" autocomplete="off"  placeholder="Paterno" [(ngModel)]="ngPaterno" (keydown.enter)='Buscar()'>
@@ -19,7 +20,7 @@
 
         <mat-form-field id="filterCI" appearance="fill">
             <mat-label>CI</mat-label>
-            <input matInput type="text" autocomplete="off"  placeholder="CI" [(ngModel)]="ngCI" (keydown.enter)='Buscar()'>
+            <input matInput type="text" autocomplete="off"  placeholder="CI" [(ngModel)]="ngCI" (keypress)="validaSoloNumeros($event)" (keydown.enter)='Buscar()'>
         </mat-form-field>
 
         <mat-form-field id="filterFecha" appearance="fill">
@@ -31,12 +32,12 @@
 
         <mat-form-field id="filterCAS" appearance="fill">
             <mat-label>CAS</mat-label>
-            <input matInput type="text" autocomplete="off"  placeholder="CAS" [(ngModel)]="ngCAS" (keydown.enter)='Buscar()'>
+            <input matInput type="text" autocomplete="off"  placeholder="CAS" [(ngModel)]="ngCAS" (keypress)="validaSoloNumeros($event)" (keydown.enter)='Buscar()'>
         </mat-form-field>
-
-        <mat-form-field id="strCAS" appearance="fill">
+        
+        <mat-form-field id="filterEstado" appearance="fill">
             <mat-label>Estado</mat-label>
-            <mat-select placeholder="Estado" [(ngModel)]='estado'>
+            <mat-select placeholder="Estado" [(ngModel)]='estado' (keydown.enter)='Buscar()'>
                 <mat-option>Todos</mat-option>
                 <mat-option *ngFor="let row of arrEstado" [(value)]="row.id">
                     {{row.estado}}                      
@@ -44,11 +45,16 @@
             </mat-select>
         </mat-form-field>
 
-        <button id="button" mat-raised-button color="#218C81" (click)="Buscar()">
-            <mat-icon>search</mat-icon> Buscar 
+        <button id="strclearDate" mat-raised-button color="#218C81" (click)="clearDate()">
+            <mat-icon matTooltip="limpiar Filtros">cleaning_services</mat-icon>
+        </button>
+
+        <button id="searchButton" mat-raised-button color="#218C81" (click)="Buscar()">
+            <mat-icon matTooltip="Buscar"> search</mat-icon> Buscar 
         </button>
     </section>
-                                        <!-- rojo Claro: #bd424f;    Rojo_Fuerte: #a13a44;  Rojo Intenso #BE1E2D;-->
+
+    <!-- rojo Claro: #bd424f;    Rojo_Fuerte: #a13a44;  Rojo Intenso #BE1E2D;-->
     <mat-toolbar class='mat-elevation-z1' color="primary" style="width: 100%; background: #bd424f;">
         <section style="width: 30%; text-align: left; color: honeydew;"> Lista de Kardex  </section>
         <section style="width: 69%; text-align: right; display: inline-block;"> 
@@ -66,7 +72,7 @@
             <section style="width: 5%; display: inline-block;">
                 <section class="card-container">
                     <a class="card" target="_blank" rel="noopener">
-                        <button mat-mini-fab color="green" matTooltip="Eliminar" matTooltipClass="example-tooltip-red" (click)="eliminar()"> 
+                        <button mat-mini-fab color="green" matTooltip="Desabilitar" matTooltipClass="example-tooltip-red" (click)="eliminar()"> 
                         <mat-icon>delete_outline</mat-icon>                  
                         </button>
                     </a>   
@@ -92,22 +98,32 @@
                     </a>   
                 </div>   
             </section>
+
+            <section style="width: 5%; display: inline-block;">
+                <div class="card-container">
+                    <a class="card" target="_blank" rel="noopener">
+                        <button mat-mini-fab color="green" id="btnImprimi" matTooltip="Imprimir" (click)="imprimir()" > 
+                            <mat-icon>print</mat-icon>                    
+                        </button>
+                    </a>   
+                </div>   
+            </section>
          </section>
     </mat-toolbar>
-
-    
-    
     <mat-card>
-        <mat-toolbar style="height: 1.7em;">
+        <mat-toolbar style="height: 1.7em; padding-bottom: 0.8em;">
             <table id='head-grid' class='siap-grid'>
                 <tr>
-                    <td style="width: 86%;">
-                        
+                    <td style="width: 82%; text-align: right; font-size: 0.7em; color: seagreen;">
+                       Gestion {{gestionI}}       
                     </td>
-                    <td style="width: 11%; text-align: center; font-size: 0.7em; color: seagreen;">
-                        Gestion 2019-2020
+                    <td style="width: 3%; ">
+
                     </td>
-                    <td style="width: 3%; text-align: right;">
+                    <td style="width: 8%; text-align: center;  font-size: 0.7em; color: seagreen;">
+                       Gestion {{gestionF}}
+                    </td>
+                    <td style="width: 1%; text-align: right;">
                         
                     </td>
                 </tr>
@@ -116,11 +132,55 @@
 
         <mat-divider style="width: 97.5%; margin-left: 1.5em;"></mat-divider>
 
+
+
+
+
+        <!-- <mat-form-field id="filterCAS" appearance="fill">
+            <mat-label>Busqueda</mat-label>
+            <input matInput type="text" autocomplete="off"  placeholder="Search..." [(ngModel)]="filterPost" (keydown.enter)='Buscar()'>
+        </mat-form-field>
+        
+        <section>
+            <table>
+                <thead>
+                    <tr style="width: 100%;">
+                        <th style="width: 50%; background: blue;">Id</th>
+                        <th style="width: 50%; background: blueviolet;">Nombre</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="width: 100%;" *ngFor="let row of arrDatosPrueba | filter:filterPost">
+                        <td style="width: 50%; background: burlywood;"> {{row.id}}</td>
+                        <td style="width: 50%; background: cadetblue;"> {{row.nom}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section> -->
+
+        
+
+        <!-- <app-cargo-filter-combo-box
+            
+            [modelFilter]="['nom_cargo']"
+            [required]='true'>
+        </app-cargo-filter-combo-box> -->
+
+        <!-- <app-cargo-filter-combo-box
+            formControlName = 'id_persona'
+            [serviceName]='service.getServiceName()' 
+            [idSession]='idSession'
+            [objSistema]='objSistema'
+            [modelFilter]="['doc_principal', 'nombre_completo']"
+            [personaTipo]='objSistema.tipo'
+            [image]='true'
+            [required]='true'>
+        </app-cargo-filter-combo-box>   -->
         <section id='panelGrid'>
             <app-grid-selection
                 [template]='dgTemplate'
                 [templateMobile]='dgTemplateMobile'
-                [model]='copiaArrKardex'
+                [model]='arrKardex'
                 [multiSelect]='false'
                > 
             </app-grid-selection>

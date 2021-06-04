@@ -27,6 +27,7 @@ export class MenuComponent implements OnInit {
       case 1: this.bienvenida(); break;
       case 2: this.crearUsuarioKardex(); break;
       case 3: this.verTablaKardex(); break;
+      case 4: this.verTablaVacaciones(); break;
       default: this.bienvenida(); break;
 
     }
@@ -47,6 +48,11 @@ export class MenuComponent implements OnInit {
   public verTablaKardex(){
     this.item = 3;
     console.log("Entra a ver tabla Kardex");
+  }
+
+  public verTablaVacaciones(){
+    this.item = 4;
+
   }
 
   cerrar(){

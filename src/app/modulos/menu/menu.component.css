@@ -17,6 +17,12 @@
     padding-top: 0.5em; 
     background-image: radial-gradient(circle at 50% 50%, #ffffff 0, #ffffef 25%, #f5f5dc 50%, #e6ebca 75%, #d6e1ba 100%);
 }
+#strTablaKardexVacacion{
+    width: 100%; 
+    padding-top: 0.5em; 
+    background-image: radial-gradient(circle at 50% 50%, #ffffff 0, #ffffef 25%, #f5f5dc 50%, #e6ebca 75%, #d6e1ba 100%);
+}
+
 #displayMin{
     visibility: hidden;
 }

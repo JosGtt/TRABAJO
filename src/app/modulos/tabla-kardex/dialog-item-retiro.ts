@@ -44,16 +44,25 @@ export class DialogItemRetiro implements OnInit {
               private toastr: ToastrService)
             {
                 this.formDatosRetiro = this.fb.group({
-                id : new FormControl('', [Validators.required]),
+                id : new FormControl(''),
                 fecha_retiro: new FormControl('', [Validators.required]),
                 gestion: new FormControl('', [Validators.required]),
-                motivo: new FormControl('', [Validators.required])
-    });
-  }
+                motivo: new FormControl('', [Validators.required]),
+                id_item: new FormControl(''),
+            });
+          }
 
   ngOnInit(): void {
 
-    
+    /* TODO Sergio Se añadira los siguientes datos de prueba con control */
+
+    this.formDatosRetiro.get('id').setValue(this.data.id);
+    this.formDatosRetiro.get('id_item').setValue(this.data.item);
+
+    console.log("Sergio Datos Recibidos");
+    console.log(" id " + this.formDatosRetiro.get('id').value + " item " + this.formDatosRetiro.get('id_item').value);
+
+
    /*  for (let i = 1; i <= 50; i++){
        this.arrGestionesS.push({id:i, gestion:i});
     }*/
@@ -82,7 +91,7 @@ export class DialogItemRetiro implements OnInit {
       return;
     }
 
-    this.servicio.editarKardex(this.formDatosRetiro.value).subscribe((userFromApi: any)=>
+    this.servicio.retiro_item(this.formDatosRetiro.value).subscribe((userFromApi: any)=>
     {
         // console.log("Entra en la respuesta del Update");
         // console.log(userFromApi);

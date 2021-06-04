@@ -1,14 +1,32 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
 import { ConeccionServicioService } from 'src/app/servicio/coneccion-servicio.service'
-
-export interface Gestion {
+import { Observable } from 'rxjs';
+import { startWith, map } from 'rxjs/operators';
+import { SiapAnimationPushAndRemove } from '../../tool/siap.animation';
+import { Repetido } from 'src/app/interfaces/repetido';
+import * as moment from 'moment';
+import { ObjFecha } from 'src/app/interfaces/obj-fecha';
+import { trigger, style, transition, animate, state } from '@angular/animations';
+// import { Cargo } from 'src/app/interfaces/cargo';
+export interface CAS {
   id: number,
-  gestion: number
+  gestionNumeral: string,
+}
+/* TODO sergio Cambiar una el filtro del combo Box Cargo */ 
+export interface Cargo1 {
+  id: number
+  nombre: string
+  id_unidad: number
+  id_detalle_kardex: number
 }
 
+export interface Cargo {
+  id: number;
+  nom_cargo: string;
+}
 export interface DetalleKardex{
   id: number,
   ap_paterno: string,
@@ -20,37 +38,194 @@ export interface DetalleKardex{
   cargo: string,
   item: number  
 }
+export interface Gestion{
+  id: number,
+  gestion: number
+}
+export class arrGestion{
+  id = null;
+  gestion = null;
+  corresponde = null;
+  aCuenta = null;
+  queda = null;
+}
+export interface expedido {
+  id: number,
+  exp: string
+}
+
+// Trigger, el nombre que se le da sirve para representar en el HTML 
+// void el elemento no se a colocado sobre la vista
+// Prueba  
+// El estado void es cuando se puso sobre el void
+// Para que aparesca por fuera de nuestra vista
 @Component({
   selector: 'app-crear-archivo-kardex',
   templateUrl: './crear-archivo-kardex.component.html',
-  styleUrls: ['./crear-archivo-kardex.component.css']
+  styleUrls: ['./crear-archivo-kardex.component.css'],
+  animations: [ SiapAnimationPushAndRemove, 
+   trigger('enterState',[
+      state('void', style({
+        transform: 'translateX(-100%)',
+        opacity: 0
+      })),
+      transition(':enter', [
+        animate(300, style({
+          transform:'translateX(0)',
+          opacity:1
+        }))       
+      ])
+   ]) 
+  ]
 })
 export class CrearArchivoKardexComponent implements OnInit {
 
-  public arrGestionesS = new Array<Gestion>();
+  public arrCAS = new Array<CAS>();
   public formKardex: FormGroup;
-  // public 
+  public arrObjFecha = new Array<ObjFecha>();
+  public fechaActual: any;
+  public fechaDiferencia: any;
+  // public arrCargo =  new Array<Cargo>();
+  // public arrCargo1 = new Array<Cargo1>();
+  public arrGestion = new Array<Gestion>();
+  /* TODO Sergio Variables Auxiliares para el calculo de ACuenta y queda que pertenecen a la vacación */
+  public guardarCas = null;
+  public guardarCorresponde = null;
+  public quedateUpdate = null;
+
+  /* Dos array para el MatSelect con Filtro  */
+  public arrCargo1 = new Array<Cargo1>();
+  public selectCargo = new Array<Cargo1>();
+
+  public repetido: Repetido = {ci: '', item: ''};
+
+  public filteredOptions: Observable<Cargo1[]>;
+  public arrExpedido = new Array<expedido>();
+  
+        /* Prueba de matSelect con filter */
+        areas: string[] = ['Tokyo','NewYork','Portland'];
+        selectedAreas: string[] = this.areas;
+
+        /* Prueba final de mat Select */ 
+  // public filteredOptions: Observable<Cargo[]>;
+  
+  @ViewChild('txtVacacionCorresponde') txtVacacionCorresponde: ElementRef;
+
   constructor(private router: Router, private servicio: ConeccionServicioService, private toastr: ToastrService, public fb: FormBuilder) { 
     this.formKardex = this.fb.group({
-      paterno: new FormControl('', [Validators.required]),
-      materno: new FormControl('', [Validators.required]),
+      paterno: new FormControl(''),
+      materno: new FormControl(''),
       nombres: new FormControl('', [Validators.required]),
       item: new FormControl('', [Validators.required]),
-      cargo: new FormControl('', [Validators.required]),
+      //cargo: new FormControl('', [Validators.required]),
       ci: new FormControl('', [Validators.required]),
       FechaIngreso: new FormControl('', [Validators.required]),
       // El CAS =  Certificado de Calificacion Unica 
-      cas: new FormControl('', [Validators.required])
+      cas: new FormControl('', [Validators.required]),
+      cargo: new FormControl('', [Validators.required]),
+      exp: new FormControl('', [Validators.required]),
+      arrGestion: new FormArray([]),
     });
+
+
+    this.servicio.obtenerFecha().subscribe((response:ObjFecha[])=>{
+      console.log(response);
+      this.fechaActual = response[0].fechaActual;
+      console.log("Fecha Actual recibida");
+      console.log(this.fechaActual);
+    }, error => console.error(error));
+
+  }
+
+  /* TODO Sergio Funciones para MatSelect con filtro  */ 
+  search(query: string){
+    console.log('query', query)
+    let result = this.select(query)
+    this.selectCargo = result;
+  }
+
+  select(query: string):Cargo1[]{
+    let result: Cargo1[] = [];
+    for(let row of this.arrCargo1){
+      if(row.nombre.toLowerCase().indexOf(query) > -1){
+        result.push(row)
+      }
+    }
+    return result
+  }
+
+  /* Borrar Recordate Papichulo */
+  public funcionPrueba(){
+    var fecha1 = moment('2020-04-24');
+    var fecha2 = moment('2022-04-24');
+    console.log("Fecha 1: " + fecha1 + " Fecha 2: " +  fecha2 );
+    console.log("Esta es la fecha ya con la diferencia");
+    console.log(fecha2.diff(fecha1, 'years'), ' dias de diferencia');
+  }
+
+  public validarfecha(){
+      console.log("Entra papi");
   }
 
   ngOnInit(): void {
-    var datoGestion = 0;
+    /* Servicio para consultar la tabla de los cargos cargos */
+    // Cargando las gestiones en un Array.
+    var varGestion = 2015;
+    for(let i = 0; i <50; i++ ){
+      var SumaGestion = varGestion +i; 
+      this.arrGestion.push({id:i, gestion: SumaGestion});
+    }
+        /* Este es el Array Expedido */
+        this.arrExpedido.push({id:1, exp:'LP'});
+        this.arrExpedido.push({id:2, exp:'CH'});
+        this.arrExpedido.push({id:3, exp:'OR'});
+        this.arrExpedido.push({id:4, exp:'PT'});
+        this.arrExpedido.push({id:5, exp:'TJ'});
+        this.arrExpedido.push({id:6, exp:'SC'});
+        this.arrExpedido.push({id:7, exp:'BE'});
+        this.arrExpedido.push({id:8, exp:'PN'});
+        this.arrExpedido.push({id:9, exp:'CB'});
+        /* Fin del array Expedidp*/
+      
+        // TODO Sergio esto consulta el cargo  
+        this.consultaTablaCargo();
+        /* TODO Morga Control de personal de  */ 
+      /* Para el Auto Complete*/ 
+      /* this.filteredOptions = this.formKardex.get('cargo').valueChanges
+      .pipe(
+        startWith(''),
+        map(value => typeof value === 'string' ? value : value.nombre),
+        map(nombre => nombre ? this._filter(nombre) : this.arrCargo1.slice())
+      );*/
+
     for (let i = 0; i < 50; i++){
-        datoGestion = datoGestion + 1;
-       this.arrGestionesS.push({id:i, gestion:datoGestion});
+      if (i == 0){
+        this.arrCAS.push({id:i,  gestionNumeral: ' Sin cas'});
+      } else {
+        this.arrCAS.push({id:i,  gestionNumeral: i+' años'});
+      }
     }
   }
+
+  public consultaTablaCargo() {
+    this.servicio.consultaTablaCargo().subscribe((response:Cargo1[])=>{
+      if(response){
+        this.arrCargo1 = response;
+        this.selectCargo = response;
+      }
+    }, error => console.error(error));
+  }
+
+  /* TODO Sergio Visualiza la vista de la busqueda */
+  displayFn(cargo: Cargo1): string {
+    return cargo && cargo.nombre ? cargo.nombre : '';
+  }
+
+  private _filter(name: string):Cargo1[]{
+    const filterValue = name.toLowerCase();
+    return this.arrCargo1.filter(option => option.nombre.toLowerCase().indexOf(filterValue) > -1);
+  }
+
 
   public anadirArchivoKardex()
   {
@@ -58,36 +233,193 @@ export class CrearArchivoKardexComponent implements OnInit {
       this.toastr.warning('No ingreso algunos Datos', 'Error');
       return;
     }
-
-    this.servicio.anadirArchivoKardex(this.formKardex.value).subscribe((response:DetalleKardex)=>{
-        if(response){
-          this.toastr.success('Los datos se añadieron correctamente', 'Mensaje');
-          // TODO Limpieza de datos despues de que se grabaron correctamente
-          //  Se realiza esta accion por que esta accion con las que se realiza la prueba  
-          this.formKardex.get('paterno').setValue('');
-          this.formKardex.get('materno').setValue('');
-          this.formKardex.get('nombres').setValue('');
-          this.formKardex.get('item').setValue('');
-          this.formKardex.get('cargo').setValue(''),
-          this.formKardex.get('FechaIngreso').setValue('');
-          this.formKardex.get('cas').setValue('');
-          this.formKardex.get('ci').setValue('');
-
-          this.router.navigate(['/menu',3]);
-        }
+    /* TODO Verificacion de que no se repitan item y tampoco ci*/
+    this.repetido.ci = this.formKardex.get('ci').value;
+    this.repetido.item = this.formKardex.get('item').value;
+    this.servicio.verificarRepetido(this.repetido).subscribe((response: any)=>{
+      // Si ha encontrado entonces entonces es falso por que ha encontrado coincidencias de CI e Item
+      // Si esta vacio es verdadero
+      if(response){
+        this.servicio.anadirArchivoKardex(this.formKardex.value).subscribe((response:DetalleKardex)=>{          
+          if(response){
+            this.toastr.success('Los datos se añadieron correctamente', 'Mensaje');
+            // TODO Sergio Limpieza de datos del formulario
+            this.ClearFormulario();
+            this.router.navigate(['/menu',3]);
+          }
+      }, error => console.error(error));
+      }else {
+        this.toastr.success('La CI o el item no pueden ser repetidos', 'Mensaje'); 
+      }
     }, error => console.error(error));
-
   }
-
 
   public validaSoloNumeros(event): boolean {
     return /[\-0-9]/.test(event.key);
   }
+
   public getErrorMensaje(campo: string){
     let mensaje = '';
     if (this.formKardex.get(campo).hasError('required')){
         mensaje = 'Este es un campo Obligatorio';
     }
     return mensaje;
-  } 
+  }
+  
+  /* 
+    TODO Sergio Añade Array de Gestiones  
+  */
+  public addGestion(): void {
+    console.log("Fecha de diferencia ");
+    console.log(this.fechaDiferencia);
+
+    if (this.fechaDiferencia != null) {
+      (<FormArray>this.formKardex.controls['arrGestion']).push(new FormGroup({
+        id: new FormControl(this.formKardex.get('ci').value),
+        gestion: new FormControl('', [Validators.required]),
+        corresponde: new FormControl(this.guardarCorresponde, [Validators.required]),
+        aCuenta: new FormControl('', [Validators.required]),
+        queda: new FormControl('', [Validators.required])
+      }));
+    }else {
+      this.toastr.warning('Ingrese un fecha de ingreso', 'Advertencia');
+    }
+    // {value:'',disabled:true}
+  }  
+
+  public get formArrGestion() {
+    return <FormArray>this.formKardex.controls['arrGestion'];
+  }
+
+  public deleteGestion(index) {
+    (<FormArray>this.formKardex.controls['arrGestion']).removeAt(index);
+  }
+
+  public actualizarDatosGestion(index) {
+    (<FormArray>this.formKardex.controls['arrGestion']).removeAt(index);
+  }
+
+  public calcularVacacionCorresponde(): void {
+    /*this.guardarCas = this.formKardex.get("cas").value;
+    console.log("Se guardo el CAS");
+    console.log(this.guardarCas);*/
+    var fechaInicial  =  moment(this.formKardex.get('FechaIngreso').value);
+    var fechaActual = moment(this.fechaActual);
+
+    console.log("Fecha 1: " + fechaInicial + " Fecha 2: " +  fechaInicial );
+    console.log("Esta es la fecha ya con la diferencia");
+    console.log(fechaActual.diff(fechaInicial, 'years'), ' año de diferencia');
+
+    this.fechaDiferencia = Number(fechaActual.diff(fechaInicial, 'years')); 
+    // var diferenciaAño = Number(fechaActual.diff(fechaInicial, 'years'));
+    //var fechaFianl = 
+    /*var fecha1 = moment('2020-04-24');
+    var fecha2 = moment('2022-04-24');*/
+    /*console.log("Fecha 1: " + fecha1 + " Fecha 2: " +  fecha2 );
+    console.log("Esta es la fecha ya con la diferencia");
+    console.log(fecha2.diff(fecha1, 'years'), ' dias de diferencia');*/
+
+    if (this.fechaDiferencia >= 1 && this.fechaDiferencia <=4 ){
+      this.guardarCorresponde = 15;
+    }else {
+      if(this.fechaDiferencia >= 5 && this.fechaDiferencia <10){
+        this.guardarCorresponde = 20;
+      }else {
+        if(this.fechaDiferencia >= 10){
+          this.guardarCorresponde = 30;
+        }else {
+          this.guardarCorresponde = 0;
+        }
+      }
+    } 
+  }
+
+  public pruebass(i) {
+    console.log("entras    presiona aqui presiona");
+    if (this.formArrGestion.value[i].aCuenta <= this.guardarCorresponde){
+      const quedaUpdate = this.formArrGestion.value[i].corresponde - this.formArrGestion.value[i].aCuenta;
+      console.log("actualizar queda: ");
+      ((this.formKardex.get('arrGestion') as FormArray).at(i) as FormGroup).get('queda').patchValue(quedaUpdate);
+    }else {
+      this.toastr.success('no puede Sobrepasar el limite de la vacacion', 'Mensaje'); 
+    }
+  }
+
+
+  public validarQueda(i) {
+    console.log("entras presiona aqui presiona");
+    if (this.formArrGestion.value[i].queda > this.formArrGestion.value[i].aCuenta) {
+      this.toastr.success('Sobrepaso la cantidad de vacaciones', 'Mensaje'); 
+      // this.formArrGestion.value[i].queda = this.formArrGestion.value[i].corresponde - this.formArrGestion.value[i].aCuenta;
+
+      //const quedaUpdate = this.formArrGestion.value[i].corresponde - this.formArrGestion.value[i].aCuenta;
+      //this.quedateUpdate = this.formArrGestion.value[i].corresponde - this.formArrGestion.value[i].aCuenta;
+    }else {
+      
+    }
+  }
+
+  public ClearFormulario() {
+    // Entra a formulario
+    console.log("Entra aqui");
+    this.formKardex.get('paterno').setValue('');
+    this.formKardex.get('materno').setValue('');
+    this.formKardex.get('nombres').setValue('');
+    this.formKardex.get('item').setValue('');
+    this.formKardex.get('cargo').setValue(''),
+    this.formKardex.get('FechaIngreso').setValue('');
+    this.formKardex.get('cas').setValue('');
+    this.formKardex.get('ci').setValue('');
+    this.formKardex.get('exp').setValue('');
+    this.guardarCorresponde = null;
+    this.guardarCas = null;
+    this.quedateUpdate = null;
+    
+    var ie = (<FormArray>this.formKardex.controls['arrGestion']).length;
+
+    for (let index = ie; index >0 ; index--) {
+      this.deleteGestion(index-1);
+    }
+    
+    /*this.servicio.consultaTablaCargo().subscribe((response:Cargo1[])=>{
+      if(response){
+        this.arrCargo1 = response;
+      }
+    }, error => console.error(error));*/
+
+    /* Funcion para otra funcion PIPE */       
+      this.filteredOptions = this.formKardex.get('cargo').valueChanges
+      .pipe(
+        startWith(''),
+        map(value => typeof value === 'string' ? value : value.nombre),
+        map(nombre => nombre ? this._filter(nombre) : this.arrCargo1.slice())
+      );
+    
+  }
+
 }
+
+
+/*
+    this.arrCargo.push({id:1,nom_cargo:'Diretor Tecnico'});
+    this.arrCargo.push({id:2,nom_cargo:'Responsable coordinador de dirección'});
+    this.arrCargo.push({id:3,nom_cargo:'Secretario'});
+    this.arrCargo.push({id:4,nom_cargo:'PDI'});
+    this.arrCargo.push({id:5,nom_cargo:'Programador'});
+    this.arrCargo.push({id:6,nom_cargo:'Psicologo'});
+    this.arrCargo.push({id:7,nom_cargo:'Cocinera'});
+    this.arrCargo.push({id:8,nom_cargo:'Mensajera'});
+    this.arrCargo.push({id:9,nom_cargo:'Abogado'});
+    this.arrCargo.push({id:11,nom_cargo:'Jefe de Unidad Sumariante'});
+    this.arrCargo.push({id:12,nom_cargo:'Procuradora'});
+    this.arrCargo.push({id:13,nom_cargo:'Auditora'});*/
+
+    
+    /*this.filteredOptions = this.formKardex.get('cargo').valueChanges
+    .pipe(
+      startWith(''),
+      map(value => typeof value === 'string' ? value : value.nom_cargo),
+      map(nom_cargo => nom_cargo ? this._filter(nom_cargo) : this.arrCargo.slice())
+    );
+
+*/
