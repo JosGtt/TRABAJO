@@ -46,6 +46,30 @@ export const SiapAnimationNotification = trigger(
     ]
 );
 
+export const SiapAnimationNotificationCentro = trigger(
+    'SiapAnimationNotification', [
+        state(
+            'true', style({
+                opacity: 1,
+                display: 'block',
+                left: '40em',
+                top:'30em'
+            }),
+        ),
+        state(
+            'false', style({
+                opacity: 0,
+                display: 'none',
+                left: '-4em'
+            }),
+        ),
+        transition('false <=> true', animate('300ms ease-in'/*, keyframes([
+            style({opacity: 1, offset: 0}),
+            style({opacity: 0, offset: 1.0})
+        ])*/))
+    ]
+);
+
 export const SiapAnimationPushAndRemove = trigger('SiapAnimationPushAndRemove', [
     state('in', style({ height: '*', 'padding-top': '*', 'padding-bottom': '*', 'margin-top': '*', 'margin-bottom': '*' })),
     transition('* => void', [

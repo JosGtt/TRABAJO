@@ -1,5 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { SiapAnimationNotification } from './siap.animations';
+import { SiapAnimationNotificationCentro } from './siap.animations';
+
 @Component({
   selector: 'app-siap-notification',
   templateUrl: './siap-notification.component.html',

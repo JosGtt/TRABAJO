@@ -5,5 +5,6 @@ export interface DatosEnvioKardex {
     nombre: string,
     ci: number,
     fecha_ingreso: string,
-    cas: number
+    fecha_ingreso_final: string,
+    cas: string
 }

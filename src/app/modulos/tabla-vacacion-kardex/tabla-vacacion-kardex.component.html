@@ -4,13 +4,45 @@
     <section id="sectionFiltro">
 
 
-        <mat-form-field id="filterCI" appearance="fill">
-            <mat-label>CI</mat-label>
-            <input matInput type="text" autocomplete="off"  placeholder="CI" [(ngModel)]="ngCI" (keypress)="validaSoloNumeros($event)" (keydown.enter)='buscar()'>
+        <mat-form-field id="filterPaterno" appearance="fill">
+            <mat-label>Paterno</mat-label>
+            <input matInput type="text" autocomplete="off"  placeholder="Paterno" (keydown.enter)="buscardatos()" [(ngModel)]="ngPaterno">
         </mat-form-field>
 
+        <mat-form-field id="filterMaterno" appearance="fill">
+            <mat-label>Materno</mat-label>
+            <input matInput type="text" autocomplete="off"  placeholder="Materno" (keydown.enter)="buscardatos()" [(ngModel)]="ngMaterno">
+        </mat-form-field>
 
-        <button id="searchButton" mat-raised-button color="#218C81" (click)="buscar()">
+        <mat-form-field id="filterNombre" appearance="fill">
+            <mat-label>Nombre</mat-label>
+            <input matInput type="text" autocomplete="off"  placeholder="Nombre" (keydown.enter)="buscardatos()" [(ngModel)]="ngNombre">
+        </mat-form-field>
+
+        <mat-form-field id="filterFecha" appearance="fill">
+            <mat-label>Fecha del</mat-label> <!-- [(ngModel)]="ngFechaIngreso" --> 
+            <input matInput [matDatepicker]="picker1"  [(ngModel)]="ngFechaInicio" >
+            <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+            <mat-datepicker #picker1></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field id="filterFechaFinal" appearance="fill">
+            <mat-label>Fecha hasta</mat-label> <!-- [(ngModel)]="ngFechaIngreso" --> 
+            <input matInput [matDatepicker]="picker2"  [(ngModel)]="ngFechaFinal">
+            <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+            <mat-datepicker #picker2></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field id="filterCI" appearance="fill">
+            <mat-label>CI</mat-label>
+            <input matInput type="text" autocomplete="off"  placeholder="CI" [(ngModel)]="ngCI" (keypress)="validaSoloNumeros($event)" (keydown.enter)='buscardatos()'>
+        </mat-form-field> 
+        <!-- (click)="clearDate()"-->
+        <button id="strclearDate" mat-raised-button color="#218C81" (click)="limpiar()" >
+            <mat-icon matTooltip="limpiar Filtros">cleaning_services</mat-icon>
+        </button>
+
+        <button id="searchButton" mat-raised-button color="#218C81" (click)="buscardatos()">
             <mat-icon matTooltip="Buscar">search</mat-icon> Buscar 
         </button>
     </section>

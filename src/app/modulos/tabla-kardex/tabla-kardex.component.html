@@ -1,5 +1,6 @@
 <section id ="sectionTabla">
     <app-siap-notification></app-siap-notification>
+    <app-sedeges-notificacion-central></app-sedeges-notificacion-central>
     <!-- <button (click)="botonPrueba()"> Boton Prueba </button> -->
     <section id="sectionFiltro">
 
@@ -24,18 +25,35 @@
         </mat-form-field>
 
         <mat-form-field id="filterFecha" appearance="fill">
-            <mat-label>Fecha de Ingreso</mat-label>
-            <input matInput [matDatepicker]="picker2"  [(ngModel)]="ngFechaIngreso">
+            <mat-label>Fecha de Ingreso Inicio</mat-label>
+            <input matInput [matDatepicker]="picker"  [(ngModel)]="ngFechaIngreso">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field id="filterFechaFinal" appearance="fill">
+            <mat-label>Fecha de Ingreso Final</mat-label> <!-- [(ngModel)]="ngFechaIngreso" -->
+            <input matInput [matDatepicker]="picker2" [(ngModel)]="ngFechaIngresoFinal">
             <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
             <mat-datepicker #picker2></mat-datepicker>
         </mat-form-field>
 
-        <mat-form-field id="filterCAS" appearance="fill">
+        <!--<mat-form-field id="filterCAS" appearance="fill">
             <mat-label>CAS</mat-label>
             <input matInput type="text" autocomplete="off"  placeholder="CAS" [(ngModel)]="ngCAS" (keypress)="validaSoloNumeros($event)" (keydown.enter)='Buscar()'>
-        </mat-form-field>
+        </mat-form-field>-->
         
-        <mat-form-field id="filterEstado" appearance="fill">
+        
+        <mat-form-field id="filterCAS" appearance="fill">
+            <mat-label>Certificado de calificacion Unica</mat-label> <!-- (selectionChange)="calcularVacacionCorresponde()" -->
+            <mat-select placeholder="Gestion" [(ngModel)]="ngCAS">
+                <mat-option>Seleccion CAS</mat-option>
+                <mat-option *ngFor="let row of arrCAS" [(value)]="row.id">
+                    {{row.gestion}}             
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+        <!-- <mat-form-field id="filterEstado" appearance="fill">
             <mat-label>Estado</mat-label>
             <mat-select placeholder="Estado" [(ngModel)]='estado' (keydown.enter)='Buscar()'>
                 <mat-option>Todos</mat-option>
@@ -43,7 +61,7 @@
                     {{row.estado}}                      
                 </mat-option>
             </mat-select>
-        </mat-form-field>
+        </mat-form-field> -->
 
         <button id="strclearDate" mat-raised-button color="#218C81" (click)="clearDate()">
             <mat-icon matTooltip="limpiar Filtros">cleaning_services</mat-icon>
@@ -59,6 +77,27 @@
         <section style="width: 30%; text-align: left; color: honeydew;"> Lista de Kardex  </section>
         <section style="width: 69%; text-align: right; display: inline-block;"> 
            
+            
+            <section style="width: 5%; display: inline-block;">
+                <section class="card-container">
+                    <a class="card" target="_blank" rel="noopener">
+                        <button style="display: inline;"  mat-mini-fab color="green" matTooltip="Calcular Dia Trabajados" matTooltipClass="example-tooltip-red" (click)="calcularAniosTrabajados()"> 
+                            <mat-icon>keyboard</mat-icon>                    
+                        </button>
+                    </a>
+                </section>   
+            </section>
+            
+            <section style="width: 5%; display: inline-block;">
+                <section class="card-container">
+                    <a class="card" target="_blank" rel="noopener">
+                        <button style="display: inline;"  mat-mini-fab color="green" matTooltip="Actualizar gestión" matTooltipClass="example-tooltip-red" (click)="actualizarGestion()"> 
+                            <mat-icon>edit_calendar</mat-icon>                    
+                        </button>
+                    </a>
+                </section>   
+            </section>
+
             <section style="width: 5%; display: inline-block;">
                 <section class="card-container">
                     <a class="card" target="_blank" rel="noopener">
@@ -69,7 +108,7 @@
                 </section>   
             </section>
             
-            <section style="width: 5%; display: inline-block;">
+            <!--<section style="width: 5%; display: inline-block;">
                 <section class="card-container">
                     <a class="card" target="_blank" rel="noopener">
                         <button mat-mini-fab color="green" matTooltip="Desabilitar" matTooltipClass="example-tooltip-red" (click)="eliminar()"> 
@@ -77,7 +116,7 @@
                         </button>
                     </a>   
                 </section>   
-            </section>
+            </section>-->
             
             <section style="width: 5%; display: inline-block;">
                 <div class="card-container">
@@ -113,19 +152,19 @@
     <mat-card>
         <mat-toolbar style="height: 1.7em; padding-bottom: 0.8em;">
             <table id='head-grid' class='siap-grid'>
-                <tr>
-                    <td style="width: 82%; text-align: right; font-size: 0.7em; color: seagreen;">
-                       Gestion {{gestionI}}       
+                <tr> <!-- background: violet;-->
+                    <td style="width: 75%; "></td>
+                    <td style="width: 5%; text-align: right; font-size: 0.55em; color: seagreen; font-weight: bold;">
+                       {{this.gestionCerradaLiteral}}         
                     </td>
-                    <td style="width: 3%; ">
-
+                    <td style="width: 10%; text-align: right; font-size: 0.6em; color: seagreen;">
+                       {{this.gestionILiteral}}  
                     </td>
-                    <td style="width: 8%; text-align: center;  font-size: 0.7em; color: seagreen;">
-                       Gestion {{gestionF}}
+                    
+                    <td style="width: 10%; text-align: right;  font-size: 0.6em; color: seagreen;">
+                        {{this.gestionFLiteral}}
                     </td>
-                    <td style="width: 1%; text-align: right;">
-                        
-                    </td>
+                    
                 </tr>
             </table>
         </mat-toolbar>

@@ -34,13 +34,17 @@
         width: 13%;
     }
     #filterCI{
-        width: 13%;
+        width: 10%;
     }
     #filterFecha{
         width: 13%;
     }
+    #filterFechaFinal{
+        width: 13%;
+    }
     #filterCAS{
         width: 10%; 
+        vertical-align: 1px;
     }
     #strclearDate {
         width: 2%;

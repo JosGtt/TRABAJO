@@ -82,6 +82,28 @@ import { MAT_DATE_FORMATS } from '@angular/material/core';
 import { from } from 'rxjs';
 import { TablaVacacionKardexComponent } from './modulos/tabla-vacacion-kardex/tabla-vacacion-kardex.component';
 
+import { DialogQuestionGestion } from './modulos/tabla-kardex/dialog-question-gestion';
+import { CrearDocumentosKardexComponent } from './modulos/crear-documentos-kardex/crear-documentos-kardex.component';
+import { CrearTablaDocumentosKardexComponent } from './modulos/crear-tabla-documentos-kardex/crear-tabla-documentos-kardex.component';
+import { TablaKardexRetiradosComponent } from './modulos/tabla-kardex-retirados/tabla-kardex-retirados.component';
+import { AddUsuarioComponent } from './modulos/add-usuario/add-usuario.component';
+import { TablaUsuarioComponent } from './modulos/tabla-usuario/tabla-usuario.component';
+
+import { DialogEditarUsuario } from './modulos/tabla-usuario/dialog-editar-usuario';
+import { DialogActualizarVacacion } from 'src/app/modulos/tabla-kardex/dialog-actualizar-vacacion';
+import { DialogEditarRetirados } from 'src/app/modulos/tabla-kardex-retirados/dialog-editar-retirados';
+import { DialogEditarDocumento } from 'src/app/modulos/crear-tabla-documentos-kardex/dialog-editar-documento';
+import { DialogAnadirCuentaQueda } from 'src/app/modulos/tabla-kardex/dialog-anadir-cuenta-queda';
+import { DialogCambiarContrasenia } from 'src/app/modulos/tabla-usuario/dialog-cambiar-contrasenia';
+import { CrearUnidadComponent } from './modulos/crear-unidad/crear-unidad.component';
+import { TablaUnidadComponent } from './modulos/tabla-unidad/tabla-unidad.component';
+import { CrearCargoComponent } from './modulos/crear-cargo/crear-cargo.component';
+import { TablaCargoComponent } from './modulos/tabla-cargo/tabla-cargo.component';
+
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { SedegesNotificacionCentralComponent } from './lib/sedeges-notificacion-central/sedeges-notificacion-central.component';
+import { DialogEditarUnidad } from './modulos/tabla-unidad/dialog-editar-unidad';
+import { DialogoEditarCargo } from './modulos/tabla-cargo/dialogo-editar-cargo';
 // Para cambiar el formato de la fecha en d/m/a
 // Se utiliza la siguiente constante para cambiar dicho formato.
 export const FORMAT = {
@@ -115,7 +137,26 @@ export const FORMAT = {
     DialogItemRetiro,
     CargoFilterComboBoxComponent,
     FilterPipe,
-    TablaVacacionKardexComponent
+    DialogQuestionGestion,
+    TablaVacacionKardexComponent,
+    CrearDocumentosKardexComponent,
+    CrearTablaDocumentosKardexComponent,
+    TablaKardexRetiradosComponent,
+    AddUsuarioComponent,
+    TablaUsuarioComponent,
+    DialogEditarUsuario, 
+    DialogActualizarVacacion,
+    DialogEditarRetirados,
+    DialogEditarDocumento,
+    DialogAnadirCuentaQueda,
+    DialogCambiarContrasenia,
+    CrearUnidadComponent,
+    TablaUnidadComponent,
+    CrearCargoComponent,
+    TablaCargoComponent,
+    SedegesNotificacionCentralComponent,
+    DialogEditarUnidad,
+    DialogoEditarCargo
   ],
   imports: [
     BrowserModule,
@@ -142,6 +183,7 @@ export const FORMAT = {
     MatMomentDateModule,
     MatAutocompleteModule,
     MatDialogModule,
+    MatProgressBarModule,
     ToastrModule.forRoot({
       positionClass: 'toast-bottom-center'
     })

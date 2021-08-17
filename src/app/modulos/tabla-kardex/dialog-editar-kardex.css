@@ -27,12 +27,8 @@
 #strPaterno, #strMaterno{
     width: 40%;
 }
-#strNombre{
-    width: 55%;
-}
-#strCI{
-    width: 45%
-}
+
+
 #strArea, #strDetalles{
     width: 100%;
     display: inline-block;
@@ -49,19 +45,18 @@
     width: 100%;
     display: inline-block;
 }
-
-#strFecha{
-    width: 30%;
+/* Segunda Columna */
+#strNombre, #strFecha, #strCI{
+    width: 33.3%;
 }
-#strCargo{
-    width: 40%;
-}
-#strCAS{
-    width: 30%;
-}
+/* End Segunda Columna */
 
-/* ---------------------- */
-
+/* Tercera Columna */
+#strUnidadCargo, #strCargo, #strCAS{
+    width: 33%;
+    vertical-align: 0.5px;
+}
+/* End Tercera Columna*/
 #strUnidad{
     width: 50%;
     vertical-align: 5px;
@@ -83,7 +78,7 @@
     border-radius: 0 0 10em 0;
     z-index: 10;
     /*padding: 0 1em .5em 0;*/
-    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.1);
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.4);
     user-select: none;
 }
 .siap-dialog-title > * {

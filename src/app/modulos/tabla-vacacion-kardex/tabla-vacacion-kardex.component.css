@@ -24,6 +24,18 @@
     /* background: white; */
 }
 
+#filterPaterno,
+#filterMaterno,
+#filterNombre{
+    width: 10%;
+}
+
+#filterFecha, #filterFechaFinal{
+    width: 13%;
+}
+#strclearDate{
+    width: 10%;
+}
 /* Anchura de filtros */
     #filterPaterno{
         width: 13%;
@@ -35,7 +47,7 @@
         width: 13%;
     }
     #filterCI{
-        width: 20%;
+        width: 10%;
     }
     #filterFecha{
         width: 13%;

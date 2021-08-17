@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormGroup, FormControl, Validators, FormArray } from '@angular/forms';
@@ -10,6 +10,7 @@ import { Repetido } from 'src/app/interfaces/repetido';
 import * as moment from 'moment';
 import { ObjFecha } from 'src/app/interfaces/obj-fecha';
 import { trigger, style, transition, animate, state } from '@angular/animations';
+import { Unidad } from 'src/app/interfaces/unidad';
 // import { Cargo } from 'src/app/interfaces/cargo';
 export interface CAS {
   id: number,
@@ -40,7 +41,8 @@ export interface DetalleKardex{
 }
 export interface Gestion{
   id: number,
-  gestion: number
+  gestion: number,
+  gestion_com: string
 }
 export class arrGestion{
   id = null;
@@ -93,6 +95,9 @@ export class CrearArchivoKardexComponent implements OnInit {
   public guardarCorresponde = null;
   public quedateUpdate = null;
 
+  /*TODO Sergio para el Array unidad*/
+  public arrUnidad = new Array<Unidad>();
+  public selectUnidad = new Array<Unidad>();
   /* Dos array para el MatSelect con Filtro  */
   public arrCargo1 = new Array<Cargo1>();
   public selectCargo = new Array<Cargo1>();
@@ -109,15 +114,19 @@ export class CrearArchivoKardexComponent implements OnInit {
         /* Prueba final de mat Select */ 
   // public filteredOptions: Observable<Cargo[]>;
   
+  @Input() itemHabilitar: number; // Tiene que ser 3 para que vaya directamente a la tabla
+  @Input() nombreUsuario: string; // nombre del Usuario logeado
+  @Input() swAdmin:number; // Super Administrador / Usuario Estandar
   @ViewChild('txtVacacionCorresponde') txtVacacionCorresponde: ElementRef;
 
-  constructor(private router: Router, private servicio: ConeccionServicioService, private toastr: ToastrService, public fb: FormBuilder) { 
+  constructor(private router: Router, private servicio: ConeccionServicioService, private toastr: ToastrService, public fb: FormBuilder) 
+  { 
     this.formKardex = this.fb.group({
       paterno: new FormControl(''),
       materno: new FormControl(''),
       nombres: new FormControl('', [Validators.required]),
       item: new FormControl('', [Validators.required]),
-      //cargo: new FormControl('', [Validators.required]),
+      unidad: new FormControl('', [Validators.required]),
       ci: new FormControl('', [Validators.required]),
       FechaIngreso: new FormControl('', [Validators.required]),
       // El CAS =  Certificado de Calificacion Unica 
@@ -127,44 +136,63 @@ export class CrearArchivoKardexComponent implements OnInit {
       arrGestion: new FormArray([]),
     });
 
+    // Parametros Recibidos
+
 
     this.servicio.obtenerFecha().subscribe((response:ObjFecha[])=>{
-      console.log(response);
       this.fechaActual = response[0].fechaActual;
-      console.log("Fecha Actual recibida");
-      console.log(this.fechaActual);
     }, error => console.error(error));
 
   }
 
   /* TODO Sergio Funciones para MatSelect con filtro  */ 
   search(query: string){
-    console.log('query', query)
-    let result = this.select(query)
+    // console.log('query', query);
+    let result = this.select(query);
     this.selectCargo = result;
   }
-
   select(query: string):Cargo1[]{
     let result: Cargo1[] = [];
     for(let row of this.arrCargo1){
       if(row.nombre.toLowerCase().indexOf(query) > -1){
-        result.push(row)
+        result.push(row);
       }
     }
     return result
+  }
+  // TODO Sergio Funsiones para MatSelect con filtro para la Unidad
+  searchUnidad(query: string){
+    // console.log('query', query);
+    let result = this.selectUnidadFun(query);
+    this.selectUnidad = result;
+
+    //console.log("este es el dato de la unidad ------------------- sergio");
+    //console.log(this.formKardex.get("unidad").value);
+    //this.formKardex.get("unidad").value;
+  }
+  selectUnidadFun(query: string):Unidad[]{
+    let result: Unidad[] = [];
+    for(let row of this.arrUnidad){
+      if(row.nombre.toLowerCase().indexOf(query) > -1){
+        result.push(row);
+      }
+    }
+    //console.log("este es el dato de la unidad ------------------- sergio");
+    //console.log(this.formKardex.get("unidad").value);
+    return result;
   }
 
   /* Borrar Recordate Papichulo */
   public funcionPrueba(){
     var fecha1 = moment('2020-04-24');
     var fecha2 = moment('2022-04-24');
-    console.log("Fecha 1: " + fecha1 + " Fecha 2: " +  fecha2 );
-    console.log("Esta es la fecha ya con la diferencia");
-    console.log(fecha2.diff(fecha1, 'years'), ' dias de diferencia');
+    // console.log("Fecha 1: " + fecha1 + " Fecha 2: " +  fecha2 );
+    // console.log("Esta es la fecha ya con la diferencia");
+    // console.log(fecha2.diff(fecha1, 'years'), ' dias de diferencia');
   }
 
   public validarfecha(){
-      console.log("Entra papi");
+      // console.log("Entra papi");
   }
 
   ngOnInit(): void {
@@ -173,7 +201,9 @@ export class CrearArchivoKardexComponent implements OnInit {
     var varGestion = 2015;
     for(let i = 0; i <50; i++ ){
       var SumaGestion = varGestion +i; 
-      this.arrGestion.push({id:i, gestion: SumaGestion});
+      var strGestion = String(Number(SumaGestion - 1) + " - " + SumaGestion);
+
+      this.arrGestion.push({id:i, gestion: SumaGestion, gestion_com: strGestion});
     }
         /* Este es el Array Expedido */
         this.arrExpedido.push({id:1, exp:'LP'});
@@ -188,7 +218,9 @@ export class CrearArchivoKardexComponent implements OnInit {
         /* Fin del array Expedidp*/
       
         // TODO Sergio esto consulta el cargo  
-        this.consultaTablaCargo();
+        // this.consultaTablaCargo();
+
+        this.consultaTablaUnidad();
         /* TODO Morga Control de personal de  */ 
       /* Para el Auto Complete*/ 
       /* this.filteredOptions = this.formKardex.get('cargo').valueChanges
@@ -207,8 +239,20 @@ export class CrearArchivoKardexComponent implements OnInit {
     }
   }
 
-  public consultaTablaCargo() {
-    this.servicio.consultaTablaCargo().subscribe((response:Cargo1[])=>{
+  public consultaTablaUnidad() {
+    this.servicio.consultaTablaUnidad().subscribe((response:any)=>{
+      // console.log("Datos recibidos del array unidad");
+      // console.log(response);
+      if (response){
+        this.arrUnidad = response;
+        this.selectUnidad = response;
+      }
+      
+    }, error => console.error(error));
+  }
+  public consultaTablaCargo(idUnidad:number) {
+    // console.log("Entra aqui Nuevo");
+    this.servicio.consultaTablaCargoApi(idUnidad).subscribe((response:Cargo1[])=>{
       if(response){
         this.arrCargo1 = response;
         this.selectCargo = response;
@@ -229,6 +273,8 @@ export class CrearArchivoKardexComponent implements OnInit {
 
   public anadirArchivoKardex()
   {
+    // console.log("Datos de los Archivos de Kardex Sergio");
+    // console.log(this.formKardex.value);  
     if(this.formKardex.invalid){
       this.toastr.warning('No ingreso algunos Datos', 'Error');
       return;
@@ -237,19 +283,19 @@ export class CrearArchivoKardexComponent implements OnInit {
     this.repetido.ci = this.formKardex.get('ci').value;
     this.repetido.item = this.formKardex.get('item').value;
     this.servicio.verificarRepetido(this.repetido).subscribe((response: any)=>{
-      // Si ha encontrado entonces entonces es falso por que ha encontrado coincidencias de CI e Item
-      // Si esta vacio es verdadero
+      // Si ha encontrado  falso es por que ha encontrado coincidencias de CI e Item = repetido
+      // Si es verdadero no hay coincidencias y pasa a grabar
       if(response){
         this.servicio.anadirArchivoKardex(this.formKardex.value).subscribe((response:DetalleKardex)=>{          
           if(response){
             this.toastr.success('Los datos se añadieron correctamente', 'Mensaje');
             // TODO Sergio Limpieza de datos del formulario
             this.ClearFormulario();
-            this.router.navigate(['/menu',3]);
+            this.router.navigate(['/menu',3,this.nombreUsuario,this.swAdmin]);
           }
       }, error => console.error(error));
       }else {
-        this.toastr.success('La CI o el item no pueden ser repetidos', 'Mensaje'); 
+        this.toastr.warning('La CI o el Item no pueden ser repetidos por favor verifique!', 'Mensaje'); 
       }
     }, error => console.error(error));
   }
@@ -270,10 +316,20 @@ export class CrearArchivoKardexComponent implements OnInit {
     TODO Sergio Añade Array de Gestiones  
   */
   public addGestion(): void {
-    console.log("Fecha de diferencia ");
-    console.log(this.fechaDiferencia);
-
-    if (this.fechaDiferencia != null) {
+    // console.log("Fecha de diferencia ");
+    // console.log(this.fechaDiferencia);
+    // console.log(this.formKardex.get('cas').value);
+    if (!isNaN(this.fechaDiferencia)){
+      // console.log("entra");
+      // console.log(this.fechaDiferencia);
+    }
+    //0 != ""
+    if (this.formKardex.get('cas').value  !== ""){
+      // console.log("entra");
+      // console.log(this.formKardex.get('cas').value);
+    }
+    
+    if ((this.fechaDiferencia != undefined &&  !isNaN(this.fechaDiferencia))  && (this.formKardex.get('cas').value !== "" && this.formKardex.get('cas').value != undefined)) {
       (<FormArray>this.formKardex.controls['arrGestion']).push(new FormGroup({
         id: new FormControl(this.formKardex.get('ci').value),
         gestion: new FormControl('', [Validators.required]),
@@ -282,7 +338,7 @@ export class CrearArchivoKardexComponent implements OnInit {
         queda: new FormControl('', [Validators.required])
       }));
     }else {
-      this.toastr.warning('Ingrese un fecha de ingreso', 'Advertencia');
+      this.toastr.warning('Ingrese un fecha de ingreso  y el cas', 'Advertencia');
     }
     // {value:'',disabled:true}
   }  
@@ -299,6 +355,7 @@ export class CrearArchivoKardexComponent implements OnInit {
     (<FormArray>this.formKardex.controls['arrGestion']).removeAt(index);
   }
 
+  /* @description para calcular vacaciones*/ 
   public calcularVacacionCorresponde(): void {
     /*this.guardarCas = this.formKardex.get("cas").value;
     console.log("Se guardo el CAS");
@@ -306,48 +363,97 @@ export class CrearArchivoKardexComponent implements OnInit {
     var fechaInicial  =  moment(this.formKardex.get('FechaIngreso').value);
     var fechaActual = moment(this.fechaActual);
 
-    console.log("Fecha 1: " + fechaInicial + " Fecha 2: " +  fechaInicial );
-    console.log("Esta es la fecha ya con la diferencia");
-    console.log(fechaActual.diff(fechaInicial, 'years'), ' año de diferencia');
+    // console.log("Fecha 1: " + fechaInicial + " Fecha 2: " +  fechaInicial );
+    // console.log("Esta es la fecha ya con la diferencia");
+    // console.log(fechaActual.diff(fechaInicial, 'years'), ' año de diferencia');
 
     this.fechaDiferencia = Number(fechaActual.diff(fechaInicial, 'years')); 
-    // var diferenciaAño = Number(fechaActual.diff(fechaInicial, 'years'));
-    //var fechaFianl = 
+    // console.log("Fecha Diferencia");
+    // console.log(this.fechaDiferencia);
     /*var fecha1 = moment('2020-04-24');
-    var fecha2 = moment('2022-04-24');*/
+      var fecha2 = moment('2022-04-24');*/
     /*console.log("Fecha 1: " + fecha1 + " Fecha 2: " +  fecha2 );
     console.log("Esta es la fecha ya con la diferencia");
     console.log(fecha2.diff(fecha1, 'years'), ' dias de diferencia');*/
 
-    if (this.fechaDiferencia >= 1 && this.fechaDiferencia <=4 ){
-      this.guardarCorresponde = 15;
+    if (this.fechaDiferencia >= 1 && this.fechaDiferencia <=4){
+      this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia);
+      // console.log("corresponde");
+      // console.log(this.guardarCorresponde);
+
     }else {
       if(this.fechaDiferencia >= 5 && this.fechaDiferencia <10){
-        this.guardarCorresponde = 20;
+        // console.log("Valor del cas");
+        // console.log(this.formKardex.get("cas").value);
+        this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia); 
       }else {
         if(this.fechaDiferencia >= 10){
-          this.guardarCorresponde = 30;
+          this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia);
         }else {
-          this.guardarCorresponde = 0;
+          // console.log("Entra cuando el año de diferencia es 0")
+          this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia);
         }
       }
     } 
   }
 
+
+  public cambiarCAS(cas: number){
+    this.formKardex.get("cas").setValue(cas -1);
+  } 
+  public validarCAS(cas: number, diferencia:number){
+      // console.log("cas")
+      // console.log(cas);
+      if(cas >=  1 && cas <= 4 ){
+        return 15;
+      }else {
+        if(cas >=  5 && cas <= 9 ){
+          return 20;
+        }else {
+          if (cas >=  10){
+            return 30;
+          }else{
+            if (diferencia === 0){
+              if (cas == 0){
+                return 0;
+              }else {
+                return 15;
+              }
+            }else {
+              if (diferencia >=1){
+                return 15;
+              }else {
+                return 0;
+              }
+            }
+          }
+        } 
+      }
+    
+  }
+  public funcionCargo(){
+    // console.log("Entra ----- Sergio este es el id de la Unidad" ); 
+    // console.log(this.formKardex.get("unidad").value);
+    var idUnidad =  Number(this.formKardex.get("unidad").value);
+    this.consultaTablaCargo(idUnidad);
+  }
+
+
   public pruebass(i) {
-    console.log("entras    presiona aqui presiona");
+    // console.log("entras    presiona aqui presiona");
     if (this.formArrGestion.value[i].aCuenta <= this.guardarCorresponde){
       const quedaUpdate = this.formArrGestion.value[i].corresponde - this.formArrGestion.value[i].aCuenta;
-      console.log("actualizar queda: ");
+      // console.log("actualizar queda: ");
       ((this.formKardex.get('arrGestion') as FormArray).at(i) as FormGroup).get('queda').patchValue(quedaUpdate);
     }else {
+      ((this.formKardex.get('arrGestion') as FormArray).at(i) as FormGroup).get('queda').patchValue(0);
       this.toastr.success('no puede Sobrepasar el limite de la vacacion', 'Mensaje'); 
     }
   }
 
 
   public validarQueda(i) {
-    console.log("entras presiona aqui presiona");
+    //console.log("entras presiona aqui presiona");
     if (this.formArrGestion.value[i].queda > this.formArrGestion.value[i].aCuenta) {
       this.toastr.success('Sobrepaso la cantidad de vacaciones', 'Mensaje'); 
       // this.formArrGestion.value[i].queda = this.formArrGestion.value[i].corresponde - this.formArrGestion.value[i].aCuenta;
@@ -361,7 +467,7 @@ export class CrearArchivoKardexComponent implements OnInit {
 
   public ClearFormulario() {
     // Entra a formulario
-    console.log("Entra aqui");
+    // console.log("Entra aqui");
     this.formKardex.get('paterno').setValue('');
     this.formKardex.get('materno').setValue('');
     this.formKardex.get('nombres').setValue('');
@@ -371,6 +477,7 @@ export class CrearArchivoKardexComponent implements OnInit {
     this.formKardex.get('cas').setValue('');
     this.formKardex.get('ci').setValue('');
     this.formKardex.get('exp').setValue('');
+    this.formKardex.get('unidad').setValue('');
     this.guardarCorresponde = null;
     this.guardarCas = null;
     this.quedateUpdate = null;

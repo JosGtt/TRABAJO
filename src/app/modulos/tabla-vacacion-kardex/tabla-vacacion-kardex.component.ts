@@ -15,8 +15,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { isGeneratedFile } from '@angular/compiler/src/aot/util';
 import { DatosEnvioKardex } from 'src/app/interfaces/datos-envio-kardex';
 import { TablaSacarVacacion } from 'src/app/interfaces/tabla-sacar-vacacion';
+import { DatosEnviarVacacion } from 'src/app/interfaces/datos-enviar-vacacion';
 // Importación para impresiones en PDF
 import { PdfMakeWrapper , Txt, Columns, Table, Cell, Img } from 'pdfmake-wrapper';
+import { Tools } from 'src/app/tool/tools';
 
 @Component({
   selector: 'app-tabla-vacacion-kardex',
@@ -25,20 +27,31 @@ import { PdfMakeWrapper , Txt, Columns, Table, Cell, Img } from 'pdfmake-wrapper
 })
 export class TablaVacacionKardexComponent implements OnInit {
 
-  public ngCI: number;
+  public datosEnvio: DatosEnviarVacacion =  {paterno: '', materno: '', nombre: '', ci:'', fecha_final: '', fecha_inicio:''};
+
+  public ngCI = '';
+  public ngPaterno = '';
+  public ngMaterno = '';
+  public ngNombre = '';
+  public ngFechaInicio = '';
+  public ngFechaFinal = '';
+  public fechaActual = "";
+  
   //public arrKardex = [];
   public arrKardex = new Array<TablaSacarVacacion>(); 
   public copiaArrKardex = new Array<TablaSacarVacacion>();   
   public dgTemplate: Array<SiapGridTemplate> = [
-    {width: '4%', title: 'Nro', label: 'indice', description: 'Indice', align: 'left'},
-    {width: '6%', title: 'Nombre', label: 'nombre', description: 'Nombre', align: 'left'},
-    {width: '6%', title: 'Ap Paterno', label: 'ap_paterno', description: 'Apellido Paterno', align: 'left'},
-    {width: '6%', title: 'Ap MAterno', label: 'ap_paterno', description: 'Apellido Materno', align: 'left'},
-    {width: '6%', title: 'fecha del ', label: 'fecha_del', description: 'Fecha del', align: 'left'},
-    {width: '6%', title: 'Fecha Hasta', label: 'fecha_hasta', description: 'Fecha Hasta', align: 'left'},
-    {width: '6%', title: 'Fecha Solicitud', label: 'fecha_solicitud', description: 'Fecha de Solicitud', align: 'left'},
-    {width: '5%', title: 'Total dias', label: 'queda', description: 'Total dias Queda', align: 'left'},
-    {width: '6%', title: 'Fecha de Incorporacion', label: 'fecha_incorporacion', description: 'Fecha de incorporacion', align: 'left'},
+    {width: '5%', title: 'Nro', label: 'indice', description: 'Indice', align: 'left'},
+    {width: '10%', title: 'Nombre', label: 'nombre', description: 'Nombre', align: 'left'},
+    {width: '10%', title: 'Ap Paterno', label: 'ap_paterno', description: 'Apellido Paterno', align: 'left'},
+    {width: '10%', title: 'Ap MAterno', label: 'ap_materno', description: 'Apellido Materno', align: 'left'},
+    {width: '12%', title: 'CI', label: 'ci', description: 'Cedula de Identidad', align: 'left'},
+    {width: '10%', title: 'Fecha del ', label: 'fecha_del', description: 'Fecha del', align: 'left'},
+    {width: '10%', title: 'Fecha Hasta', label: 'fecha_hasta', description: 'Fecha Hasta', align: 'left'},
+    {width: '10%', title: 'Fecha Solicitud', label: 'fecha_solicitud', description: 'Fecha de Solicitud', align: 'left'},
+    {width: '5%', title: 'Gestion', label: 'gestion', description: 'gestion de la vacacion', align: 'left'},
+    {width: '8%', title: 'Total dias', label: 'dias_que_saco', description: 'Total dias Queda', align: 'left'},
+    {width: '10%', title: 'Fecha de Incorporacion', label: 'fecha_incorporacion', description: 'Fecha de incorporacion', align: 'left'},
   ];
 
   public dgTemplateMobile: SiapGridTemplateMobile = {
@@ -66,26 +79,97 @@ export class TablaVacacionKardexComponent implements OnInit {
 
   }
 
+  ngOnInit(): void {
+    this.buscar();
+  }
+
   public buscar(){
     
     this.copiaArrKardex = new Array<TablaSacarVacacion>();
-    if (this.ngCI){
-      this.servicio.buscarVacacionCI(this.ngCI).subscribe((usersFromAPI: TablaSacarVacacion[]) => 
-      {
-        this.copiaArrKardex = usersFromAPI;
-
+    this.servicio.buscarVacacionCI().subscribe((usersFromAPI: any) => 
+    {
+      this.copiaArrKardex = usersFromAPI.tablaVacacion;
+      var longitudArrayKArdex = Number(this.copiaArrKardex.length);
+      /*this.gestionI = this.arrKardex[0].gestionI; 
+      this.gestionF = this.arrKardex[0].gestionF;*/
+      if (longitudArrayKArdex > 0 ){
         /*this.gestionI = this.arrKardex[0].gestionI; 
         this.gestionF = this.arrKardex[0].gestionF;*/
         console.log("Datos De Tabla Kardex ");
         console.log(this.copiaArrKardex);
+        this.fechaActual = usersFromAPI.fechaActual;
+        if(longitudArrayKArdex == 1 ){
+          new MsgSiapComponent().msgSnackBar(this.snbMensaje, 'Se cargaron ' + longitudArrayKArdex + " fila en la tabla");
+          //this.toastr.show(" Se encontraron  " +  longitudArrayKArdex + " fila en la tabla "  , "Mensaje");
+        }else {
+          new MsgSiapComponent().msgSnackBar(this.snbMensaje, 'Se cargaron ' + longitudArrayKArdex + " filas en la tabla");
+          //this.toastr.show(" Se encontraron  " +  longitudArrayKArdex + " filas en la tabla "  , "Mensaje");
+        }
+        //this.limpiar();
 
-      }, error => console.error(error));
+      }else {
+        new MsgSiapComponent().msgSnackBar(this.snbMensaje, 'Se cargaron ' + longitudArrayKArdex + " filas en la tabla");
+        //this.toastr.show(" Se encontraron  " +  longitudArrayKArdex + " filas en la tabla "  , "Mensaje");
+      }
+    }, error => console.error(error));
+
+    
+   /* if (this.ngCI){
+  
     }else {
       this.toastr.success('No hay ninguna CI en el cuadro de texto', 'Mensaje');
       console.log("NO se encontro datos");
-    }
+    }*/
        // this.copiaArrKardex = new Array<TablaKardex>();
     
+  }
+
+  public buscardatos(){
+      //Limpieza
+      this.copiaArrKardex = new Array<TablaSacarVacacion>();
+  
+      this.datosEnvio.ci = this.ngCI;
+      this.datosEnvio.paterno = this.ngPaterno;
+      this.datosEnvio.materno = this.ngMaterno;
+      this.datosEnvio.nombre =  this.ngNombre;
+      this.datosEnvio.fecha_inicio = Tools.dateToString(this.ngFechaInicio,2);
+      this.datosEnvio.fecha_final =  Tools.dateToString(this.ngFechaFinal,2);
+  
+        this.servicio.buscarVacacionDatos(this.datosEnvio).subscribe((usersFromAPI: any) => 
+        {
+          console.log(usersFromAPI);
+          this.copiaArrKardex = usersFromAPI.tablaVacacion;
+          var longitudArrayKArdex = Number(this.copiaArrKardex.length);
+          if (longitudArrayKArdex > 0 ){
+            /*this.gestionI = this.arrKardex[0].gestionI; 
+            this.gestionF = this.arrKardex[0].gestionF;*/
+            console.log("Datos De Tabla Kardex ");
+            this.fechaActual = usersFromAPI.fechaActual;
+            console.log(this.copiaArrKardex);
+            if(longitudArrayKArdex == 1 ){
+              new MsgSiapComponent().msgSnackBar(this.snbMensaje, 'Se cargaron ' + longitudArrayKArdex + " fila en la tabla");
+              //this.toastr.show(" Se encontraron  " +  longitudArrayKArdex + " fila en la tabla "  , "Mensaje");
+            }else {
+              new MsgSiapComponent().msgSnackBar(this.snbMensaje, 'Se cargaron ' + longitudArrayKArdex + " filas en la tabla");
+            //  this.toastr.show(" Se encontraron  " +  longitudArrayKArdex + " filas en la tabla "  , "Mensaje");
+            }
+            //this.limpiar();
+
+          }else {
+            new MsgSiapComponent().msgSnackBar(this.snbMensaje, 'Se cargaron ' + longitudArrayKArdex + " filas en la tabla");
+            //this.toastr.show(" Se encontraron  " +  longitudArrayKArdex + " filas en la tabla "  , "Mensaje");
+          }
+        }, error => console.error(error));
+    
+  }
+
+  public limpiar(){
+    this.ngCI = "";
+    this.ngPaterno = "";
+    this.ngMaterno = "";
+    this.ngNombre = "";
+    this.ngFechaInicio = "";
+    this.ngFechaFinal = "";
   }
 
   /* 
@@ -107,7 +191,7 @@ export class TablaVacacionKardexComponent implements OnInit {
             new Txt('').bold().alignment('center').color('white').end,
             ],
           [
-            new Txt("Fecha: " + "12/05/2021").fontSize(9).alignment('right').end
+            new Txt("Fecha: " + this.fechaActual).fontSize(9).alignment('right').end
             ]
        
           ]
@@ -166,7 +250,7 @@ export class TablaVacacionKardexComponent implements OnInit {
             new Txt(row.fecha_del +'').alignment('left').fontSize(9).end,
             new Txt(row.fecha_hasta +'').alignment('left').fontSize(9).end,
             new Txt(row.fecha_solicitud +'').alignment('left').fontSize(9).end,
-            new Txt(row.a_cuenta +'').alignment('left').fontSize(9).end,
+            new Txt(row.dias_que_saco +'').alignment('left').fontSize(9).end,
             new Txt(row.fecha_incorporacion +'').alignment('left').fontSize(9).end,
           ],
       ]).widths([25, 45, 60, 80, 50, 50, 50, 40, 60]).end
@@ -179,7 +263,6 @@ export class TablaVacacionKardexComponent implements OnInit {
   public validaSoloNumeros(event): boolean {
     return /[\-0-9]/.test(event.key);
   }
-  ngOnInit(): void {
-  }
+  
 
 }

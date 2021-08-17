@@ -6,7 +6,8 @@ import { MenuComponent } from './modulos/menu/menu.component';
 
 const routes: Routes = [
     {path: 'sesion', component: SesionComponent},
-    {path: 'menu/:swCambio', component: MenuComponent},
+    {path: 'menu/:idVa/:usuario/:swAdmin', component: MenuComponent},
+    {path: 'menu/:idVa/:usuario/:swAdmin', component: TablaKardexComponent},
     {path: 'menu', component: MenuComponent},
     {path: '', redirectTo: '/sesion', pathMatch:'full' },
     {path: '**', component:SesionComponent }

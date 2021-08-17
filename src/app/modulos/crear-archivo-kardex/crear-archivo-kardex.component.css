@@ -26,14 +26,32 @@
     width: 40%;
 }
 #strNombre{
-    width: 55%;
+    width: 35%; /* CCambio */
 }
 #strCI{
-    width: 30%
+    width: 20%
 }
 #strEXP{
     width: 15%
 }
+#strFecha{
+    width: 30%;
+}
+
+
+/*  Tercera Columna*/
+    #strUnidad{
+        width: 33.3%;
+    }
+    #strCargo{
+        width: 33.3%;
+      /*   vertical-align: -0.5px; */
+    }
+    #strCAS{
+        width: 33.3%;
+    }
+/* Fin de la tercera columna */
+
 #strArea, #strDetalles{
     width: 100%;
     display: inline-block;
@@ -51,16 +69,8 @@
     display: inline-block;
 }
 
-#strFecha{
-    width: 30%;
-}
-#strCargo{
-    width: 40%;
-    vertical-align: -0.5px;
-}
-#strCAS{
-    width: 30%;
-}
+
+
 
 /*
     CSS Para Estilo de boton Subida 

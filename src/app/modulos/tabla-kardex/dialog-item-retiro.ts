@@ -32,6 +32,7 @@ export class DialogItemRetiro implements OnInit {
 
   public arrGestionesS = new Array<Gestion>();
   public formDatosRetiro: FormGroup;
+  public arrGestion = new Array<Gestion>();
 
   @ViewChildren(MatInput) arrTxt: QueryList<MatInput>;
 // @ViewChild(SiapGridSelection) dgImpuestos: SiapGridSelection;
@@ -49,19 +50,27 @@ export class DialogItemRetiro implements OnInit {
                 gestion: new FormControl('', [Validators.required]),
                 motivo: new FormControl('', [Validators.required]),
                 id_item: new FormControl(''),
+                ci:new FormControl('')
             });
           }
 
   ngOnInit(): void {
+    var varGestion = 2015;
+    for(let i = 0; i <50; i++ ){
+      var SumaGestion = varGestion +i; 
+      this.arrGestion.push({id:i, gestion: SumaGestion});
+    }
 
     /* TODO Sergio Se añadira los siguientes datos de prueba con control */
 
     this.formDatosRetiro.get('id').setValue(this.data.id);
     this.formDatosRetiro.get('id_item').setValue(this.data.item);
+    this.formDatosRetiro.get('ci').setValue(this.data.ci);
 
-    console.log("Sergio Datos Recibidos");
+    /* console.log("Sergio Datos Recibidos");
     console.log(" id " + this.formDatosRetiro.get('id').value + " item " + this.formDatosRetiro.get('id_item').value);
-
+    console.log("Este es el Retiro ");
+    console.log(this.data.ci); */
 
    /*  for (let i = 1; i <= 50; i++){
        this.arrGestionesS.push({id:i, gestion:i});
@@ -71,21 +80,12 @@ export class DialogItemRetiro implements OnInit {
    /* console.log("Datos Fecha");
     console.log(this.data.fecha_ingreso);
     console.log(this.data.cas);
-
-    this.formDatosRetiro.get('id').setValue(this.data.id);
-    this.formDatosRetiro.get('ap_paterno').setValue(this.data.ap_paterno);
-    this.formDatosRetiro.get('ap_materno').setValue(this.data.ap_materno);
-    this.formDatosRetiro.get('nombres').setValue(this.data.nombres);
-    this.formDatosRetiro.get('ci').setValue(this.data.ci);
-    this.formDatosRetiro.get('fecha_ingreso').setValue(Tools.stringToDate(this.data.fecha_ingreso));
-    this.formDatosRetiro.get('cas').setValue(this.arrGestionesS[this.data.cas-1].id);
-    this.formDatosRetiro.get('cargo').setValue(this.data.cargo);
-    this.formDatosRetiro.get('item').setValue(this.data.item);*/
+    */
   }
 
  
  public grabar(): void {
-    // console.log(this.formDatosRetiro.value);
+     // console.log(this.formDatosRetiro.value);
     if (this.formDatosRetiro.invalid) {
         this.toastr.warning('No selecciono ningun dato', 'Error');
       return;
@@ -96,7 +96,6 @@ export class DialogItemRetiro implements OnInit {
         // console.log("Entra en la respuesta del Update");
         // console.log(userFromApi);
       this.onCancelarClick(userFromApi = 1 ? 1 : 2, userFromApi);
-
     }, error =>console.error(error));
   }
 

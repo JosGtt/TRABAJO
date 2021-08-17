@@ -3,5 +3,6 @@ export interface DatosRetiroItem {
     fecha_retiro:string,
     gestion:string,
     motivo:string,
-    id_item:string
+    id_item:string,
+    ci:string
 }
