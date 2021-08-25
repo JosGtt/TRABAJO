@@ -56,6 +56,12 @@ export interface expedido {
   exp: string
 }
 
+export interface ObjFechaPHP {
+  date: string,
+  timezone: string,
+  timezone_type:Number
+}
+
 // Trigger, el nombre que se le da sirve para representar en el HTML 
 // void el elemento no se a colocado sobre la vista
 // Prueba  
@@ -82,11 +88,19 @@ export interface expedido {
 })
 export class CrearArchivoKardexComponent implements OnInit {
 
+  public objFechaPHP: ObjFechaPHP;
   public arrCAS = new Array<CAS>();
   public formKardex: FormGroup;
   public arrObjFecha = new Array<ObjFecha>();
   public fechaActual: any;
   public fechaDiferencia: any;
+  public inicioFechaRangoInicio = "";
+  public inicioFechaRangoFinal = ""; 
+  public swListadoFechas = false;
+  public swLongitudArraVacacion = false;
+  public arrayFechaDiferencias = [];
+  public strDiasTrabajado = "";
+  public cumplioUnAnio = "";
   // public arrCargo =  new Array<Cargo>();
   // public arrCargo1 = new Array<Cargo1>();
   public arrGestion = new Array<Gestion>();
@@ -140,8 +154,13 @@ export class CrearArchivoKardexComponent implements OnInit {
 
 
     this.servicio.obtenerFecha().subscribe((response:ObjFecha[])=>{
+      console.log("Datos de la libreria Fecha");
+      console.log(response);
+      //this.objFechaPHP = response[1].fechaActualHorario; 
+      console.log(response[1].fechaActualHorario);
       this.fechaActual = response[0].fechaActual;
     }, error => console.error(error));
+
 
   }
 
@@ -198,13 +217,16 @@ export class CrearArchivoKardexComponent implements OnInit {
   ngOnInit(): void {
     /* Servicio para consultar la tabla de los cargos cargos */
     // Cargando las gestiones en un Array.
-    var varGestion = 2015;
-    for(let i = 0; i <50; i++ ){
-      var SumaGestion = varGestion +i; 
-      var strGestion = String(Number(SumaGestion - 1) + " - " + SumaGestion);
 
-      this.arrGestion.push({id:i, gestion: SumaGestion, gestion_com: strGestion});
-    }
+        // TODO Sergio Cambio de Acuerdo a las Vacaciones obtenidas desde el Back
+        /*var varGestion = 2015;
+        for(let i = 0; i <50; i++ ){
+          var SumaGestion = varGestion +i; 
+          var strGestion = String(Number(SumaGestion - 1) + " - " + SumaGestion);
+
+          this.arrGestion.push({id:i, gestion: SumaGestion, gestion_com: strGestion});
+        }*/
+        // TODO Sergio Cambio fin
         /* Este es el Array Expedido */
         this.arrExpedido.push({id:1, exp:'LP'});
         this.arrExpedido.push({id:2, exp:'CH'});
@@ -357,30 +379,20 @@ export class CrearArchivoKardexComponent implements OnInit {
 
   /* @description para calcular vacaciones*/ 
   public calcularVacacionCorresponde(): void {
-    /*this.guardarCas = this.formKardex.get("cas").value;
-    console.log("Se guardo el CAS");
-    console.log(this.guardarCas);*/
+
     var fechaInicial  =  moment(this.formKardex.get('FechaIngreso').value);
     var fechaActual = moment(this.fechaActual);
 
-    // console.log("Fecha 1: " + fechaInicial + " Fecha 2: " +  fechaInicial );
-    // console.log("Esta es la fecha ya con la diferencia");
-    // console.log(fechaActual.diff(fechaInicial, 'years'), ' año de diferencia');
-
     this.fechaDiferencia = Number(fechaActual.diff(fechaInicial, 'years')); 
-    // console.log("Fecha Diferencia");
-    // console.log(this.fechaDiferencia);
-    /*var fecha1 = moment('2020-04-24');
-      var fecha2 = moment('2022-04-24');*/
-    /*console.log("Fecha 1: " + fecha1 + " Fecha 2: " +  fecha2 );
-    console.log("Esta es la fecha ya con la diferencia");
-    console.log(fecha2.diff(fecha1, 'years'), ' dias de diferencia');*/
-
+    
     if (this.fechaDiferencia >= 1 && this.fechaDiferencia <=4){
+      console.log("Esta es su fecha de diferencia");
+      console.log(this.fechaDiferencia);
+      console.log("Si trabajo almenos un año");
+      console.log(this.cumplioUnAnio);
       this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia);
       // console.log("corresponde");
       // console.log(this.guardarCorresponde);
-
     }else {
       if(this.fechaDiferencia >= 5 && this.fechaDiferencia <10){
         // console.log("Valor del cas");
@@ -390,13 +402,69 @@ export class CrearArchivoKardexComponent implements OnInit {
         if(this.fechaDiferencia >= 10){
           this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia);
         }else {
-          // console.log("Entra cuando el año de diferencia es 0")
-          this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia);
+            // console.log("Entra cuando el año de diferencia es 0")
+            /*console.log("Esta es su fecha de diferencia");
+            console.log(this.fechaDiferencia);
+            console.log("Si trabajo almenos un año");
+            console.log(this.cumplioUnAnio);*/
+            // TODO Sergio Falta realizar un Script
+            if (Number(this.cumplioUnAnio) == 0 ){
+              this.guardarCorresponde = 0;
+            }else {
+              this.guardarCorresponde =  this.validarCAS(Number(this.formKardex.get("cas").value), this.fechaDiferencia);
+            }
+          
         }
       }
     } 
   }
 
+  public calcularFechaCASGestion() {
+      this.calcularDiferenciaDeGEstiones();
+      this.calcularVacacionCorresponde();
+  }
+  public calcularDiferenciaDeGEstiones(){
+
+    // TODO Sergio reseteo de variables y arrays
+    this.arrGestion = new Array<Gestion>();
+    this.arrayFechaDiferencias = [];
+    this.swLongitudArraVacacion = false;
+    this.servicio.obtenerFechaDiferencia(this.formKardex.get("FechaIngreso").value).subscribe((response:any)=> {
+      console.log("Datos de llegada de fecha");
+      console.log(response);
+          var longitudAnio = Number(response.finalAnio) - Number(response.inicioAnio);
+          var inicioAnio = Number(response.inicioAnio);
+          var finAnio = Number(response.finalAnio);
+
+          this.swListadoFechas = true;
+          this.inicioFechaRangoInicio = response.inicioFechaRangoInicio;
+          this.inicioFechaRangoFinal = response.inicioFechaRangoFinal; 
+          console.log("Fecha Diferencias"); 
+          console.log(response.arrFechasCorrespondientes);
+          console.log("LOngitud del array");
+          console.log(response.arrFechasCorrespondientes.length);
+          // TODO Sergio este es el array para las fechas correspondientes
+          //Number(response.arrFechasCorrespondientes.length) == 0 ? this.swLongitudArraVacacion = true : this.swLongitudArraVacacion = false;
+          this.swLongitudArraVacacion = response.noCorrespondeVacacion;
+          this.strDiasTrabajado =  response.diferenciaAnio + " Años " + response.diferenciaMes +" Meses "+  response.diferenciaDias + " Dias";
+          this.cumplioUnAnio = response.diferenciaAnio;
+          this.arrayFechaDiferencias = response.arrFechasCorrespondientes;
+          console.log(longitudAnio)
+          var varGestion = inicioAnio;
+
+            for(let i = inicioAnio; i <finAnio; i++ ){
+              //var SumaGestion = varGestion; 
+              var strGestion = String(Number(i) + " - " + (i + 1));
+              this.arrGestion.push({id:i, gestion: (i+1), gestion_com: strGestion});
+              //var SumaGestion = varGestion + 1;  
+            }
+            console.log("Este es el Array gestion");
+            console.log(this.arrGestion);
+
+    }, error => console.error(error));
+
+
+  }
 
   public cambiarCAS(cas: number){
     this.formKardex.get("cas").setValue(cas -1);

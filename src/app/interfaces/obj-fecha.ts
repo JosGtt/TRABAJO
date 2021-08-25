@@ -1,3 +1,4 @@
 export interface ObjFecha {
-    fechaActual: String
+    fechaActual: String,
+    fechaActualHorario: String,
 }

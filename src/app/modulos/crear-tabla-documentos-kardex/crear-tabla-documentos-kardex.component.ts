@@ -10,6 +10,7 @@ import { GridSelectionComponent } from 'src/app/lib/grid-selection/grid-selectio
 import { SiapNotificationComponent } from 'src/app/lib/siap-notification/siap-notification.component';
 import { DialogEditarDocumento } from './dialog-editar-documento';
 import { MsgSiapComponent } from 'src/app/lib/msg-siap/msg-siap.component';
+import { Tools } from 'src/app/tool/tools';
 
 @Component({
   selector: 'app-crear-tabla-documentos-kardex',
@@ -78,13 +79,11 @@ export class CrearTablaDocumentosKardexComponent implements OnInit {
   }
 
   public actualizarTabla(){
-
     this.arrkardexDocumentos = Array<Documentos>();
-
-    this.servicio.consultarTablaDocumentos().subscribe((Response: any) =>{
-      // console.log("datos de la tabla ");
-      // console.log(Response);
+    this.servicio.consultarTablaDocumentos().subscribe((Response: any) =>{    
       this.arrkardexDocumentos = Response;
+      console.log("Array de documentos ");
+      console.log(this.arrkardexDocumentos);
       var longitud = this.arrkardexDocumentos.length;
       if (longitud > 0){
         Response.forEach((row, index) => {
@@ -99,8 +98,12 @@ export class CrearTablaDocumentosKardexComponent implements OnInit {
           row.titulo_academico == "1" ? this.arrkardexDocumentos[index].titulo_academico = "Si": this.arrkardexDocumentos[index].titulo_academico = "No"; 
           row.titulo_bachiller == "1" ? this.arrkardexDocumentos[index].titulo_bachiller = "Si": this.arrkardexDocumentos[index].titulo_bachiller = "No"; 
           row.titulo_provision_nacional == "1" ? this.arrkardexDocumentos[index].titulo_provision_nacional = "Si": this.arrkardexDocumentos[index].titulo_provision_nacional = "No"; 
-          row.fecha_declaracion == null ?  row.fecha_declaracion = "No entregado" : row.fecha_declaracion = row.fecha_declaracion;
-      });
+          row.fecha_declaracion == null ?  row.fecha_declaracion = "No entregado" : row.fecha_declaracion = Tools.convertirFecha(row.fecha_declaracion, 2);
+          row.fecha_antecedentes == null ?  row.fecha_antecedentes = "No entregado" : row.fecha_antecedentes = Tools.convertirFecha(row.fecha_antecedentes, 2);
+          row.fecha_rejap == null ?  row.fecha_rejap = "No entregado" : row.fecha_rejap = Tools.convertirFecha(row.fecha_rejap, 2);
+          row.fecha_sipasse == null ?  row.fecha_sipasse = "No entregado" : row.fecha_sipasse = Tools.convertirFecha(row.fecha_sipasse, 2);
+          row.cedula_identidad_vigencia == null ?  row.cedula_identidad_vigencia = "No entregado" : row.cedula_identidad_vigencia = Tools.convertirFecha(row.cedula_identidad_vigencia, 2);
+      }); // this.copiaArrKardex[index].fecha_del =  Tools.convertirFecha(row.fecha_del, 2);
       //console.log(this.arrkardexDocumentos)
       }
       else {
@@ -142,7 +145,7 @@ export class CrearTablaDocumentosKardexComponent implements OnInit {
       },
         result => {
           if(result.opcAction === 1){
-            this.sntNotificacion.open(null, 'Un item de Kardex fue modificado');
+            this.sntNotificacion.open(null, 'Un documento fue modificado');
             this.actualizarTabla();
           }
         })

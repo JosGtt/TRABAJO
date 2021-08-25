@@ -43,7 +43,6 @@
             <input matInput type="text" autocomplete="off"  placeholder="CAS" [(ngModel)]="ngCAS" (keypress)="validaSoloNumeros($event)" (keydown.enter)='Buscar()'>
         </mat-form-field>-->
         
-        
         <mat-form-field id="filterCAS" appearance="fill">
             <mat-label>Certificado de calificacion Unica</mat-label> <!-- (selectionChange)="calcularVacacionCorresponde()" -->
             <mat-select placeholder="Gestion" [(ngModel)]="ngCAS">
@@ -163,8 +162,7 @@
                     
                     <td style="width: 10%; text-align: right;  font-size: 0.6em; color: seagreen;">
                         {{this.gestionFLiteral}}
-                    </td>
-                    
+                    </td>            
                 </tr>
             </table>
         </mat-toolbar>

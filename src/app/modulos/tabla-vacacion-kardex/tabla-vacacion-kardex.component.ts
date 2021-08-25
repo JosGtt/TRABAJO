@@ -88,7 +88,25 @@ export class TablaVacacionKardexComponent implements OnInit {
     this.copiaArrKardex = new Array<TablaSacarVacacion>();
     this.servicio.buscarVacacionCI().subscribe((usersFromAPI: any) => 
     {
+      console.log("Tabla doc");
+      console.log(usersFromAPI.tablaVacacion);
+      /*
+        fecha_del: "2021-08-19"
+        fecha_hasta: "2021-08-31"
+        fecha_incorporacion: "2021-08-31"
+        fecha_solicitud: "2021-08-19"
+        // this.arrKardex[index].fecha_ingreso = Tools.convertirFecha((this.arrKardex[index].fecha_ingreso), 2)
+      */ 
       this.copiaArrKardex = usersFromAPI.tablaVacacion;
+
+      this.copiaArrKardex.forEach((row, index) => {
+          this.copiaArrKardex[index].fecha_del =  Tools.convertirFecha(row.fecha_del, 2);
+          this.copiaArrKardex[index].fecha_hasta =  Tools.convertirFecha(row.fecha_hasta, 2);
+          this.copiaArrKardex[index].fecha_incorporacion =  Tools.convertirFecha(row.fecha_incorporacion, 2);
+          this.copiaArrKardex[index].fecha_solicitud =  Tools.convertirFecha(row.fecha_solicitud, 2);
+      });
+
+      
       var longitudArrayKArdex = Number(this.copiaArrKardex.length);
       /*this.gestionI = this.arrKardex[0].gestionI; 
       this.gestionF = this.arrKardex[0].gestionF;*/
@@ -132,6 +150,10 @@ export class TablaVacacionKardexComponent implements OnInit {
       this.datosEnvio.paterno = this.ngPaterno;
       this.datosEnvio.materno = this.ngMaterno;
       this.datosEnvio.nombre =  this.ngNombre;
+      //this.ngFechaInicio.  
+      var fechaInicial  =  moment(this.ngFechaInicio);
+      console.log("Este es el mes acta");
+      console.log(fechaInicial.month());
       this.datosEnvio.fecha_inicio = Tools.dateToString(this.ngFechaInicio,2);
       this.datosEnvio.fecha_final =  Tools.dateToString(this.ngFechaFinal,2);
   
@@ -140,7 +162,17 @@ export class TablaVacacionKardexComponent implements OnInit {
           console.log(usersFromAPI);
           this.copiaArrKardex = usersFromAPI.tablaVacacion;
           var longitudArrayKArdex = Number(this.copiaArrKardex.length);
+
+          
+  
           if (longitudArrayKArdex > 0 ){
+
+            this.copiaArrKardex.forEach((row, index) => {
+              this.copiaArrKardex[index].fecha_del =  Tools.convertirFecha(row.fecha_del, 2);
+              this.copiaArrKardex[index].fecha_hasta =  Tools.convertirFecha(row.fecha_hasta, 2);
+              this.copiaArrKardex[index].fecha_incorporacion =  Tools.convertirFecha(row.fecha_incorporacion, 2);
+              this.copiaArrKardex[index].fecha_solicitud =  Tools.convertirFecha(row.fecha_solicitud, 2);
+          });
             /*this.gestionI = this.arrKardex[0].gestionI; 
             this.gestionF = this.arrKardex[0].gestionF;*/
             console.log("Datos De Tabla Kardex ");
@@ -178,6 +210,83 @@ export class TablaVacacionKardexComponent implements OnInit {
     @description esta funcion  realiza la impresion del reporte 
   */
   public async imprimir() {
+
+    var fechaInicial  =  moment(this.ngFechaInicio);
+    console.log("Este es el mes acta");
+    var mes = fechaInicial.month();
+    
+    console.log("Fechas de inicio a fin");
+    console.log(this.ngFechaInicio);
+    console.log(this.ngFechaFinal);
+
+    var nombreMes = ""
+    if (this.ngFechaInicio != "" && this.ngFechaFinal != ""){
+      var fechaDiaInicial = moment(this.ngFechaInicio);
+      var fechaDiaFinal = moment(this.ngFechaFinal);
+      var dia  = fechaDiaInicial.day();
+      var diaF  = fechaDiaFinal.day();
+      console.log("Dia " + dia);
+      console.log(dia);
+      console.log("La fecha de inicio esta vacio");
+      console.log(diaF);
+
+      if (Number(dia) === 0 && Number(diaF) === 2 ){
+        console.log("Dia " + dia);
+        console.log(dia);
+        console.log("La fecha de inicio esta vacio");
+        switch(mes){
+          case 0: nombreMes =" MENSUAL ENERO"; break;
+          case 1: nombreMes =" MENSUAL FEBRERO"; break;
+          case 2: nombreMes =" MENSUAL MARZO"; break;
+          case 3: nombreMes =" MENSUAL ABRIL"; break;
+          case 4: nombreMes =" MENSUAL MAYO"; break;
+          case 5: nombreMes =" MENSUAL JUNIO"; break;
+          case 6: nombreMes =" MENSUAL JULIO"; break;
+          case 7: nombreMes =" MENSUAL AGOSTO"; break;
+          case 8: nombreMes =" MENSUAL SEPTIEMBRE"; break;
+          case 9: nombreMes =" MENSUAL OCTUBRE"; break;
+          case 10: nombreMes =" MENSUAL NOVIEMBRE"; break;
+          case 10: nombreMes =" MENSUAL DICIEMBRE"; break;
+          default: nombreMes =" MENSUAL "; break;
+        }
+      }else {
+        if (Number(dia) === 0 && Number(diaF) === 1 ){
+          console.log("Dia " + dia);
+          console.log(dia);
+          console.log("La fecha de inicio esta vacio");
+          switch(mes){
+            case 0: nombreMes =" MENSUAL ENERO"; break;
+            case 1: nombreMes =" MENSUAL FEBRERO"; break;
+            case 2: nombreMes =" MENSUAL MARZO"; break;
+            case 3: nombreMes =" MENSUAL ABRIL"; break;
+            case 4: nombreMes =" MENSUAL MAYO"; break;
+            case 5: nombreMes =" MENSUAL JUNIO"; break;
+            case 6: nombreMes =" MENSUAL JULIO"; break;
+            case 7: nombreMes =" MENSUAL AGOSTO"; break;
+            case 8: nombreMes =" MENSUAL SEPTIEMBRE"; break;
+            case 9: nombreMes =" MENSUAL OCTUBRE"; break;
+            case 10: nombreMes =" MENSUAL NOVIEMBRE"; break;
+            case 10: nombreMes =" MENSUAL DICIEMBRE"; break;
+            default: nombreMes =" "; break;
+          }
+        }else {
+          var nombreFecahInicial = Tools.dateToString(this.ngFechaInicio);
+          var nombreFecahFinal = Tools.dateToString(this.ngFechaFinal);
+          nombreMes = "DE LA FECHA: "+ String(Tools.convertirFecha(nombreFecahInicial, 2)) + " AL " + String(Tools.convertirFecha(nombreFecahFinal, 2));
+        }
+      }
+    }else {
+      var nombreFecahInicial = Tools.dateToString(this.ngFechaInicio);
+      if (Tools.convertirFecha(nombreFecahInicial, 2) == "00-00-0"){
+        nombreMes = "TOTAL";
+      }else {
+        nombreMes = "DE LA FECHA: "+ String(Tools.convertirFecha(nombreFecahInicial, 2));
+      }
+      
+      //nombreMes = " ";
+    }
+    
+  
     const pdf = new PdfMakeWrapper();
     pdf.add(
       new Txt(' ').bold().end
@@ -189,11 +298,10 @@ export class TablaVacacionKardexComponent implements OnInit {
         [
           [
             new Txt('').bold().alignment('center').color('white').end,
-            ],
+          ],
           [
-            new Txt("Fecha: " + this.fechaActual).fontSize(9).alignment('right').end
-            ]
-       
+            new Txt("Fecha: " + Tools.convertirFecha(this.fechaActual,2)).fontSize(9).alignment('right').end
+          ]
           ]
     ]).layout('noBorders').widths([440,80]).end
     );
@@ -213,7 +321,7 @@ export class TablaVacacionKardexComponent implements OnInit {
                     new Txt(' KARDEX/RRHH ').bold().alignment('center').end
                     ],
                   [
-                    new Txt(' REPORTE MENSUAL ').bold().alignment('center').end
+                    new Txt(' REPORTE ' + nombreMes).bold().alignment('center').end
                     ]
               ]).layout('noBorders').widths([400]).end
           ]

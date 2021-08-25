@@ -84,6 +84,7 @@ export class ConeccionServicioService {
   public baseUrlEliminarUnidad = environment.apiEliminarUnidad;
   public baseUrlEditarNombreCargo = environment.apiEditarNombreCargo;
   public baseUrlEliminarCargo = environment.apiEliminarCargo;
+  public baseUrlObtenerFechaDiferencia = environment.apiObtenerFechaDiferencia;
 
   constructor(private http: HttpClient) { 
 
@@ -167,6 +168,9 @@ export class ConeccionServicioService {
 
   public obtenerFecha(): Observable<ObjFecha[]>{
     return this.http.get<any>(this.baseUrlObtenerFecha);
+  }
+  public obtenerFechaDiferencia(fechaIngreso: string): Observable<ObjFecha[]>{
+    return this.http.post<any>(this.baseUrlObtenerFechaDiferencia, fechaIngreso);
   }
 
   public consultaTablaCargoApi(idUnidad: number):Observable<Cargo[]> {

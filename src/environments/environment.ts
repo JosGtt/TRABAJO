@@ -43,7 +43,8 @@ export const environment = {
   apiEditarNombreUnidad: "http://"+ip+"/backKardex/editarNombreUnidad.php",
   apiEliminarUnidad: "http://"+ip+"/backKardex/eliminarUnidad.php",
   apiEditarNombreCargo: "http://"+ip+"/backKardex/editarNombreCargo.php",
-  apiEliminarCargo: "http://"+ip+"/backKardex/eliminarCargo.php"
+  apiEliminarCargo: "http://"+ip+"/backKardex/eliminarCargo.php",
+  apiObtenerFechaDiferencia: "http://"+ip+"/backKardex/libreriaObtDifFecha.php"
 };
 
 

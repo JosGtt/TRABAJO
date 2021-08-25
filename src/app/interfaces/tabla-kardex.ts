@@ -12,10 +12,10 @@ export interface TablaKardex {
   expedido: string,
   cas: number,
   gestion: any;
-  a_cuenta_i: number,
-  queda_i: number,
-  a_cuenta_f: number,
-  queda_f: number,
+  a_cuenta_i: string,
+  queda_i: string,
+  a_cuenta_f: string,
+  queda_f: string,
   indice: number,
   gestionI: string,
   gestionF: string,
@@ -24,7 +24,9 @@ export interface TablaKardex {
   gestion_cerrada: string,
   id_unidad: number,
   nom_unidad: string,
-  diferenciaFecha: string
+  diferenciaFecha: string,
+  a_cuenta_ce: string,
+  queda_ce: string,
 }
 
 /* Antiguo */ 
